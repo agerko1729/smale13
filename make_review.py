@@ -1,4 +1,4 @@
-"""Write the anonymous article, its two archives and the response in a new directory.
+"""Write the anonymous article, its two archives, the reply and a combined package.
 
 Usage: python make_review.py NEW_DIRECTORY
 
@@ -54,9 +54,9 @@ def archive(name, members):
 
 
 dest = "Smale13-journal.pdf"
-response = "Smale13-response.pdf"
+response = "Smale13-response-2.pdf"
 shutil.copyfile(root / "paper/smale13.pdf", out / dest)
-shutil.copyfile(root / "review/response.pdf", out / response)
+shutil.copyfile(root / "review/response-2.pdf", out / response)
 archive("Smale13-journal.zip", {k: root / "paper" / k for k in paper})
 # Use the exact input list of the audited source build, excluding build directories.
 inputs = {}
@@ -93,3 +93,20 @@ checks = []
 for key in (dest, "Smale13-journal.zip", "Smale13-Lean.zip", response):
     checks.append(sha(out / key) + "  " + key)
 (out / "SHA256SUMS").write_bytes(("\n".join(checks) + "\n").encode())
+
+# Keep the proof with the manuscript when the review service accepts just one file.
+bundle = out / "Smale13-review-2.zip"
+members = (dest, "Smale13-journal.zip", "Smale13-Lean.zip", response, "SHA256SUMS")
+with zipfile.ZipFile(bundle, "x") as w:
+    for name in members:
+        entry = zipfile.ZipInfo(name, (2026, 12, 22, 0, 0, 0))
+        entry.create_system = 3
+        entry.external_attr = 0o100644 << 16
+        w.writestr(entry, (out / name).read_bytes())
+with zipfile.ZipFile(bundle) as r:
+    if r.namelist() != list(members) or r.testzip() is not None:
+        raise ValueError("Unexpected contents in combined package")
+    for name in members:
+        if hashlib.sha256(r.read(name)).hexdigest() != sha(out / name):
+            raise ValueError("Invalid bytes for " + name)
+print(bundle.name, bundle.stat().st_size, "bytes, SHA-256", sha(bundle))

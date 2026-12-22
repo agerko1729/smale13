@@ -1,0 +1,276 @@
+% Compile twice with pdfLaTeX or XeLaTeX. No external files are needed.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.05in,textheight=9.05in,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Response to the second report on Superpolynomially many limit cycles in planar polynomial systems},pdfauthor={}}
+\definecolor{ink}{HTML}{204762}
+\setlength{\parindent}{0pt}
+\linespread{1.035}
+\setlength{\parskip}{6.8pt}
+\setlength{\emergencystretch}{1em}
+\pagestyle{empty}
+\raggedbottom
+\newcommand{\head}[2]{%
+  \pdfbookmark[0]{#2}{resp#1}%
+  {\sffamily\small\color{ink}Superpolynomially many limit cycles\hfill Anonymous review copy\qquad \thepage}\par
+  \vspace{4pt}{\color{ink}\hrule height .55pt}\vspace{7pt}
+  {\LARGE\bfseries #2\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\large\color{ink}\bfseries #1\par}\vspace{-3pt}}
+\newcommand{\reply}[1]{\par\noindent{\sffamily\bfseries\color{ink}#1}\enspace\ignorespaces}
+\newcommand{\file}[1]{{\small\texttt{#1}}}
+\begin{document}
+
+\head{1}{Response to the second report}
+\emph{Superpolynomially many limit cycles in planar polynomial systems}
+
+Thank you for the detailed analysis and numerical checks. The questions
+about multiplicities and the length of forward words led to two new
+proofs and to a stronger conditional result about the permanent.
+Theorem~1.1 and its Lean proof are unchanged.
+
+R and Q below follow the report's numbering. Section numbers refer
+to the revision. Page numbers on the last page of this letter refer
+to the copy that was reviewed.
+
+\topic{Authorship and access to the proof}
+\reply{R1} This copy remains anonymous. The AI-use statement at the
+end of Appendix~B is retained. A human byline and acceptance of
+responsibility have not been supplied with this review copy.
+
+\reply{R2} The anonymous package \file{Smale13-review-2.zip}
+puts the manuscript, LaTeX sources, Lean supplement and this letter
+together. It includes a checksum list. There is no public deposit or
+DOI. The names and checksums in Appendix~B.5 identify the specific
+files available for review.
+
+Appendix~D prints \file{ArticleStatement.lean} in full. It imports
+only Mathlib modules. The two verbatim blocks in the LaTeX source,
+joined at the indicated blank line, reproduce the original UTF-8 bytes.
+The printed symbols use the corresponding mathematical glyphs.
+
+\topic{Running the check}
+Unpack \file{Smale13-Lean.zip}. The top-level \file{README.md}
+gives a short check and instructions for a source build.
+With Lean 4.35.0 installed, decompress \file{proof/Article.ndjson.xz}
+and, in the directory with the resulting file, run
+\begin{center}
+\file{leanchecker -{}-from-export Article.ndjson}
+\end{center}
+This command checks the proof with its dependencies. The supplied
+Python script also tests the exact theorem type, statement digest
+and axiom list. Its \file{-{}-packages} option recompiles the
+stand-alone statement with the pinned library in an empty directory.
+
+Appendix~B.5 lists the revisions of Lean, Mathlib and the project
+supplying 53 unmodified modules, the check times and the negative
+control. The ZIP contains all 53 modules. Each of four programs
+accepted the proof and rejected a deliberately ill-typed replacement.
+Some of the programs share code. These are local checks.
+
+\newpage
+\head{2}{What is checked and what has changed}
+
+\topic{The scope of the formal theorem}
+\reply{R3} The abstract, \S1.5 and Appendix~B distinguish the proof
+in Lean from the written argument. The single exported theorem has
+the type \file{Smale13.Article.Statement}. Its proof uses common
+witnesses $2^{-53}$ and $\mathcal D(46)$. For the first two classes,
+$2^{-41}$ and $\mathcal D(40)$ follow from lemmas present in the
+same export. The theorem's type quantifies existentially over the
+constant and threshold. Appendix~B.3 shows how to recover the
+stronger pair. Separate named growth estimates were checked in a
+larger export.
+
+Appendix~B.4 follows the formal argument from Fourier squaring
+and sample signs to finite differences between lower crossings.
+Two applications of the intermediate value theorem replace the
+joint parameter choice in the text. A critical-value argument
+makes the returns simple. We also explain isolation from all
+other periodic orbits. The export uses only the three standard
+axioms listed in B.5 and does not use \file{native\_decide}.
+
+Lean also proves separate sparse-product counterexamples and
+simplicity statements. The general transfers, quantitative estimates
+for every large $n$, coefficient bounds, shorter words, circuit
+consequence, height search and constants of Appendix~A.4 are written
+results. The checks do not validate the estimates in \S7 or
+Appendix~A line by line.
+
+\topic{Analytic details and coefficient estimates}
+\reply{R4a} In \S7.3 the parameter set is fixed and compact. We
+separate a bounded range of the local coordinate $v$ from the part
+growing with $k$, estimate the two tails there and then let the
+cutoff grow. The estimates include first derivatives with respect
+to the input height.
+
+\reply{R4b--c} In \S7.4 we truncate before the turn, differentiate,
+then pass to the endpoint at fixed profile. An integral bound on
+the derivative of the lower graph gives uniformity for the limit
+of the action derivative. In \S7.5 matching the remaining lengths
+exactly lets us cancel them in the ratio of crossing densities.
+The common limiting slope gives $\phi_k'\to1$ locally.
+
+\reply{R4d--e} Appendix~A.3 now chooses fixed intervals for the
+signed Taylor estimate and shows why the other profile stays
+strictly below zero there on the scale $M_k$. Section~4.2 displays
+separate bounds for the rational prefactors, the powers of four
+and the product of denominators.
+
+\newpage
+\head{3}{The two transfers and their consequences}
+
+\topic{Roots of short formulas}
+\reply{R5} Theorem~1.3 states the sparse-product counterexample in
+the introduction. Corollary~4.2 bounds the three parameters
+separately. We restate Koiran's Conjecture~3 and Definition~8,
+including the restriction on the numbers of ones in the two
+integers defining each coefficient. The binary length of a
+coefficient can be much larger than either count.
+
+\reply{Q6} Corollary~1.4 counts \emph{all distinct} real roots,
+including those of even multiplicity and the origin. Reflect the
+axis if necessary, then square and subtract a small positive
+regular value. Each positive root now gives at least two simple
+positive roots, and a root at zero gives at least one. The new
+costs are $2S,2R$. Thus the original count is at most
+$H(240SR^3+3)$, or $H(1920ktr^3+3)$ for the sparse products.
+
+\topic{The forward motions}
+\reply{R6, Q2} Proposition~1.5 gives explicit lengths $J$, profile
+degrees $m$ and sufficient field degrees. Lemma~6.2 gives the
+exponential cost in the report. Lemma~6.4 improves the factor
+for one bracket to $O(s^2\log(2s))$ for smaller order $s$.
+Two binary lists are chosen to agree in all sums of powers of
+positions through $s$. In the operator difference the terms
+linear in the high-order displacement then cancel. At equal
+orders the only other relevant term is quadratic, and its
+coefficient agrees because the lists have the same number of ones.
+
+The costs multiply over the product levels. The new estimate
+\[
+               \log J\le\log S+O(h+\log(2R)\log(2Rh))
+\]
+leaves $m$ dependent
+on the bit length of the leaf exponents. A transfer with degree
+polynomial in $SR$ alone does not follow for the classical family.
+
+\topic{A conditional circuit lower bound}
+\reply{R5, Q2} Corollary~1.6 applies even to the family with
+quadratic even part. A cycle bound $\exp(O((\log d)^{2-\varepsilon}))$
+for fixed $0<\varepsilon<1$ would rule out polynomial-size
+circuits for the permanent over $\mathbb C$ with arbitrary
+constants. Section~4.3 uses Valiant's completeness theorem and
+Tavenas's depth reduction \emph{before} substituting high powers.
+The resulting product arities and exponent lengths are small enough
+for Proposition~1.5. The result is conditional and does not cover
+every quasipolynomial upper bound.
+
+Section~4.2 gives the two implications via Koiran separately.
+The depth-four circuit conclusion under the weaker hypothesis is
+already known unconditionally in characteristic zero.
+
+\newpage
+\head{4}{Growth, height and symmetry}
+
+\reply{Q1} A formula with costs $S,R$ expands to at most $S^R$
+monomials. The elementary ceiling on its number of simple positive
+roots is thus $S^R-1$. In the suggested improvement one must control
+$R$ as well as $S$. If $\log(SR)=O(n^{1-\delta})$ and the formula
+has $2^n$ such roots for every large $n$, \S2.1 gives
+\[
+       \log H(d)=\Omega\big((\log d)^{1/(1-\delta)}\big).
+\]
+For the shallow formulas \S4.2 explains which of Koiran's weaker
+bounds survive the counterexamples. We have no matching upper
+bound for general formulas.
+
+\reply{Q3} Section~7.8 gives a computable bound by searching
+for an integer $f$ and rational enclosures of its flow certifying
+enough hyperbolic returns. Strict inequalities ensure the search
+terminates for the degrees of Appendix~A.4. We have no estimate
+of the growth of this bound or of the height produced by the
+dilation in \S7.7. A quantitative comparison with the estimates
+of Ilyashenko and Panov remains out of reach.
+
+\reply{Q4} There is a concrete obstruction to this realization.
+For odd $f$ the sum of the two profiles at $t=x^2/2$ is
+constant after any common vertical translation. They cannot both have positive derivative at the
+common turning position. This gives no obstruction to other
+constructions with odd $f$. We do not have a one-sided substitute.
+
+\reply{Q5} Appendix~A.4 makes the estimates numerical. For both
+main classes we may take
+\[
+             d_0=\lceil\exp(2^{16416})\rceil,\qquad c=2^{-11}.
+\]
+For the extra odd-degree conclusion we may take the same $d_0$
+and $c=2^{-18}$. The exponents at this threshold are about
+$0.0521$ and $0.000407$. The constants in the Lean construction
+are given separately in \S1.2. These bounds are asymptotic in
+their significance and give no useful estimates at small degrees.
+
+\reply{Q7} Counting only full-branch copies under the pullback
+in \S1.3 gives at most $l^2$ copies per cycle at degree
+$l(d+1)-1$. Once $c\sqrt{\log\log d}>2$, multiplying our guaranteed
+count by $l^2$ does not improve it at the new degree. This
+calculation leaves open other sources of cycles in the pullback.
+
+\topic{Attribution of the constructions}
+\reply{R7} The openings of Part~I and \S3 identify the
+two-direction decomposition and grid recursion from Claude.
+Section~5 distinguishes Lins Neto's perturbation argument from
+McMullen's use of brackets and identifies the local passages
+and their composition in the earlier sextic construction.
+
+\newpage
+\head{5}{References, notation and minor points}
+
+\reply{R8} The bibliography now prints the short addresses of the
+Hexagon and Lemmata records. OpenAI's index groups both cycle
+papers under result family~143 and the complexity paper under
+family~378. Each item links to its own pinned version. The
+earlier references [20] and [21] were posted without bylines.
+Their records name Alex Gerko as a contributor. We give the
+full name and role without inferring any additional authors.
+We added Lu's two Zenodo preprints, Lins Neto, Shub--Smale,
+B\"urgisser, Collins and Gra\c{c}a, and the sources for the
+bracket and circuit arguments.
+
+\topic{Changes by page of the reviewed copy}
+\reply{pp.~1--3} The abstract identifies the asymptotic nature
+of the result and the scope of Lean. The paragraph after Theorem~1.1
+points out the additional condition $f'(0)=0$. Section~1.1 explains
+why the planar degree is independent of exponents and coefficients.
+Section~1.2 says explicitly that $0.416<1$ at the formal threshold
+for the odd-degree refinement. Section~1.3 cites Theorem~1 in the
+linked authors' manuscript of De Maesschalck and Huzak.
+
+\reply{pp.~4--11} Sums are padded with zeros and products with ones.
+Section~2.2 gives $h_p(u)<b(2g)^g$ and explains the integer label
+width. Section~3 distinguishes the two-direction identity from
+our matching proof and use of rational factors. In Lemma~4.1
+we identify $2E$ as a global bound used on each block.
+
+\reply{pp.~14--22} Section~4.2 cites Koiran's Theorem~7 and
+discussion after Conjecture~3 separately from Proposition~2.
+It gives all three restrictions of Definition~8. Lemma~5.1(2)
+now concerns equal orders, which suffice at each formula level.
+The factor $q_0$ makes the cancellation in $\mathrm ds/\mathrm d\theta$
+exact. Section~6.2 distinguishes the doubling cost from the
+shorter moment construction.
+
+\reply{pp.~26--39} We use $\rho_0$ for annulus thickness,
+$\Theta$ for the compact parameter set, $\Xi_k,\Xi$ for the
+matching maps, $r_0,r_A$ for contact orders and $\nu_A$ for
+the contact count. Appendix~C groups the symbols by construction.
+Sections~7.5--7.6 and Appendix~A identify the common slope needed
+in Lemma~7.5. Figure~8 now says that $K=16$ illustrates the
+contacts only, with $|h_0(3/5)|\approx0.24$.
+
+\reply{pp.~44--48} Appendix~B.3 traces the two pairs of constants
+to their proofs. B.5 gives the archive filename and digest.
+The new statement listing is in Appendix~D. The changes to
+author credits and preprint locators are described under R8.
+\end{document}
