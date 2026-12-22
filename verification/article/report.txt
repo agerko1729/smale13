@@ -1,0 +1,27 @@
+Upstream source build report SHA-256 76e4cc5b3de19f9c41ecd9845ba515ddec76e962bfb7a9b87e8c2ada9fdfac06
+Targets Smale13.Article.main
+Source verification SHA-256 e1dcdf2de101af05fe06ad5eb133de44bc35086069a58c6711e1e957dfff4dec
+Build specification SHA-256 857c9d4c3b2e7cf9c4e7b87b29cacdd16f6a47b7db3c03202bb4c75e3e5d09c5
+Build progress SHA-256 3d907afc0f19e9b13c0e7b0cf7d8098e5c0bee9b1193d273e71b8b4ee25d3b02
+Runner SHA-256 e293b4eb75c6778bfa7db622d4482dc306c6d27792ce5246a5b1424b029426ef
+Lean SHA-256 ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea
+Exporter SHA-256 bda24bb3fafaf299ba472f944942d6293294b76559fafc9f166badd7c0f981b3
+Article source SHA-256 27902b76176f1ab14beb7ead39a5a8695d5929153f6ae2cb4f9b045adae4b62f
+Statement source SHA-256 a507f3258d630dcb5943bba50dfd42b28eea2e035dfa136bf163c831272d3968
+Article compilation log SHA-256 6726fbe648b1fbccda5bba3e0ebc25f9f9c30e9832a3dbc35cf73445cbff6a42
+Statement export SHA-256 7f04ed65bb6f805c17617d85c04952b8f49b5957dbd5c7f3ab55fd77284cc256
+Export SHA-256 a22b72ba856235834e0135f39ff098006b3985e2dfd87890a79b8df4026e35cc
+Export bytes 444568240
+Matched the independent statement and its dependencies byte for byte. 76946317 bytes
+Matching theorem type Smale13.Article.main has type Smale13.Article.Statement
+Safe declarations 59916
+Axioms Classical.choice Quot.sound propext
+Running leanchecker SHA-256 9ef6baeb28d5e28897d5ed6dddd60ff81e511d97374013ece435dff38e9e0137
+leanchecker exit 0 elapsed seconds 150.4
+Running lean4lean SHA-256 2463006ea615a6f69c80689142cf7cb0a8724fc7819c57ad2b395e99eb6a9f3c
+lean4lean exit 0 elapsed seconds 158.2
+Running leanchecker-paranoid SHA-256 3430a114fcb94d1697555bed88f252a1479d936aff26f36fd2dd1f098144ec9c
+leanchecker-paranoid exit 0 elapsed seconds 139.2
+Running con-ron SHA-256 4e351dd1d556da22efb44c17be30e3ff3900780730ce642ee007d1416d332d40
+con-ron exit 0 elapsed seconds 12.9
+All requested checks passed on the same export.

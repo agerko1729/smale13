@@ -1,0 +1,27 @@
+name = "thirteen"
+version = "0.1.0"
+srcDir = "formal"
+defaultTargets = ["Article"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Sextic"
+globs = ["Sextic.+"]
+
+[[lean_lib]]
+name = "Thirteen"
+
+[[lean_lib]]
+name = "ArticleStatement"
+
+[[lean_lib]]
+name = "Article"

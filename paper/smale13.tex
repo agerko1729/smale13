@@ -1,0 +1,2413 @@
+% Anonymous review manuscript. Compile twice with pdfLaTeX or XeLaTeX.
+% The four PDF figures are the only additional input files.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[letterpaper,textwidth=6in,textheight=8.85in,
+            headheight=15pt,headsep=18pt,centering]{geometry}
+\usepackage{amssymb,graphicx,xcolor}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{linkink}{HTML}{175065}
+\hypersetup{linkcolor=linkink,citecolor=linkink,urlcolor=linkink,
+  pdftitle={Superpolynomially many limit cycles in planar polynomial systems},
+  pdfsubject={Smale's thirteenth problem and the classical Lienard equation},
+  pdfauthor={}}
+\setlength{\emergencystretch}{1.3em}
+\linespread{1.06}
+\widowpenalty=6000
+\clubpenalty=6000
+\allowdisplaybreaks[1]
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\Partitions}{\mathcal P}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hex}[1]{\href{https://hexagonmath.org/#1}{Hexagon #1}}
+
+\title[Superpolynomially many limit cycles]{\large Superpolynomially many limit cycles\\
+in planar polynomial systems}
+\subjclass[2020]{Primary 34C07. Secondary 37C27, 12D10, 68Q17}
+\keywords{Limit cycles, Smale's thirteenth problem, Li\'enard equation,
+Hilbert number, arithmetic formulas, real roots}
+\begin{document}
+\begin{abstract}
+For every sufficiently large degree $d$ we construct a planar polynomial
+vector field with more than $d^{c\sqrt{\log\log d}}$ nested hyperbolic
+limit cycles, where $c>0$ is absolute. The same bound holds for the
+classical Li\'enard equation with a monic integer polynomial of degree
+$d$. In odd degrees its only even term can be a positive multiple of
+$x^2$. This gives a negative answer to both growth questions in
+Smale's thirteenth problem.
+
+The proof starts with a polynomial having $2^n-1$ simple positive
+roots. We express it by a tree of sums and products with
+$\exp(O(n/\sqrt{\log n}))$ monomial leaves. A difference of Lie
+brackets implements multiplication in a return map. For the Li\'enard
+equation we use two compositions of forward motions and match their
+lower crossings at two reference heights. Stopping the algebraic
+recursion early gives a counterexample to Koiran's real
+$\tau$-conjecture. A Lean formalization proves the cycle bounds and
+the real-root conclusion.
+\end{abstract}
+\maketitle
+\markboth{Superpolynomially many limit cycles}{Superpolynomially many limit cycles}
+
+\section{Introduction}\label{sec:intro}
+
+Smale's thirteenth problem \cite[Problem 13]{smale} asks whether a
+universal power of the degree bounds the number of limit cycles of
+an autonomous polynomial vector field in the real plane. Smale also
+asks for such a bound when the field is
+\begin{equation}\label{eq:model}
+                     \dot x=y-f(x),\qquad \dot y=-x
+\end{equation}
+with $f$ monic of odd degree and $f(0)=0$. Both questions have a
+negative answer.
+
+\begin{theorem}\label{thm:main}
+There are constants $c>0$ and $d_0$ such that for every integer
+$d\ge d_0$ each of the following classes contains a system with
+more than
+\begin{equation}\label{eq:count}
+                        d^{\,c\sqrt{\log\log d}}
+\end{equation}
+nested hyperbolic limit cycles.
+\begin{enumerate}
+\item Planar polynomial fields with both components of total degree $d$.
+\item Systems \eqref{eq:model} with $f\in\Z[x]$ monic of degree $d$
+and $f(0)=f'(0)=0$.
+\end{enumerate}
+For odd $d$ in \textup{(2)}, we may also require
+$f(x)=\lambda x^2+G(x)$ with $\lambda\in\Z_{>0}$ and $G$ odd.
+\end{theorem}
+
+A limit cycle is an isolated image of a nonconstant periodic solution.
+In the examples, every selected orbit has an open neighborhood disjoint
+from every other periodic orbit. The bounded interiors of the selected
+orbits are strictly ordered by inclusion. On a transverse section the
+first-return derivative is positive and different from one. All
+logarithms without subscripts are natural.
+
+The degree in Smale's question is the maximum of the two component
+degrees. Part~(2) implies part~(1) even with integer coefficients.
+In the coordinates $u=x,\ v=x+y$ the right sides are $v-u-f(u)$ and
+$v-2u-f(u)$. We give a separate, shorter proof of part~(1) because
+it shows directly how a scalar formula gives periodic orbits that
+are radial graphs.
+
+\subsection{Growth and finiteness}
+In the second part of his sixteenth problem, Hilbert
+\cite{hilbert} asks about the number and positions of limit cycles.
+Write $H(d)$ for the supremum of the number of limit cycles over
+fields of degree at most $d$. Finiteness for a single field is the
+subject of the work of \'Ecalle and Ilyashenko \cite{ecalle,ilyashenko}.
+Finiteness of $H(d)$ for each fixed $d$ is the subject of a preprint
+of OpenAI \cite{uniform} and a subsequent exposition and formalization
+\cite{uniformlean}. Neither finiteness statement gives a polynomial
+growth rate. Our construction counts a finite set of orbits directly
+and uses neither result.
+
+Earlier asymptotic lower bounds include growth of order $d^2\log d$
+\cite{christopher,itenberg,hanli}. Recent preprints report lower
+bounds of orders $d^2(\log d)^2$ \cite{qin}, $d^{2.221004}$
+\cite{liu}, $d^4$ \cite{lundberg} and $d^6$ \cite{sextic}.
+The last two constructions also give nested hyperbolic cycles.
+The feature of \eqref{eq:count} that excludes every $A d^q$ is
+that its exponent tends to infinity. The argument puts no useful
+bound on the size of the coefficients or on the distance between
+consecutive cycles.
+
+For the classical equation the degree convention matters.
+Eliminating $y$ gives $\ddot x+f'(x)\dot x+x=0$, so the damping
+polynomial has degree $d-1$. Lins, de Melo and Pugh \cite{lmp}
+proposed the bound $\lfloor(d-1)/2\rfloor$. Dumortier, Panazzolo
+and Roussarie \cite{dpr} constructed four cycles in degree seven.
+De Maesschalck and Dumortier \cite{dmd} obtained four in degree six.
+De Maesschalck and Huzak \cite{dmh} obtained at least $d-2$
+hyperbolic cycles in every degree $d\ge6$. Our restriction on
+the even part still leaves a quadratic term. We make no claim
+for the odd-function restriction discussed by Gasull
+\cite[p.~1347]{gasull}. Chen, Jin, Li and Zhou \cite{chen} give a
+counterexample to a proposed bound of $k-1$ when $f$ has $k$
+nonzero terms. Since $k\le d$ in Theorem~\ref{thm:main}, even
+a universal power of $k$ cannot suffice.
+
+\subsection{How the proof works}
+The starting polynomial has exponentially many positive roots
+for a simple reason. At a sequence of positive arguments, successive
+terms dominate and have alternating signs. The obstacle is the
+cost of making the resulting oscillation appear in a return map.
+With one motion per term, our degree estimate for the field would
+already be comparable to the number of roots.
+
+Sections~\ref{sec:scalar}--\ref{sec:merge} give a short arithmetic
+formula for the polynomial. The cost counts every copy of every
+subexpression. The main step is an identity for two pairs of equal
+labels. Viewed on a rectangle, the identity permits grouping either
+the rows or the columns. The two costs are complementary. Choosing
+one direction for a whole grid repeatedly halves the number of
+labels. This part adapts the graded partition construction of
+Claude \cite[Appendices A and B]{claude}.
+
+Section~\ref{sec:planar} turns the formula into a sequence of flows
+of a scalar differential equation and realizes that sequence in one
+turn around an annulus. Each simple root persists as a simple zero
+of the return displacement. For the direct proof of part~(1), the two essential estimates
+are Lemmas~\ref{lem:formula} and~\ref{lem:planar}.
+
+Sections~\ref{sec:words} and~\ref{sec:classical} give a second way to
+realize the formula, in Lemmas~\ref{lem:words} and~\ref{lem:realization}. On each side of the vertical axis the upper
+branch of a trajectory can execute a sequence of increasing maps.
+The two sequences jointly encode the oscillation. Closing the
+trajectories requires matching their lower crossings as well.
+The separations of those crossings can be exponentially small.
+Two exact matches and a relative derivative estimate allow us
+to compare the upper branches without losing the oscillation.
+Appendix~\ref{sec:restricted} modifies the construction in odd
+degrees. Appendix~\ref{sec:formal} states the scope of the
+formal proof and explains where its argument differs.
+
+\subsection{Passing to a prescribed degree}\label{sec:scale}
+In each construction, for every sufficiently large $n$ we obtain
+$2^n-1$ cycles at any prescribed degree $d$ above
+$\exp(Cn/\sqrt{\log n})$, with the parity requirement in the last
+assertion. The constant $C$ may be enlarged to cover all three cases.
+For sufficiently large $d$ set
+\begin{equation}\label{eq:choice}
+       n=\left\lfloor\frac{\log d\sqrt{\log\log d}}{2C}\right\rfloor .
+\end{equation}
+Then $\log n/\log\log d\to1$, so the degree requirement holds,
+and $2^n-1>d^{c\sqrt{\log\log d}}$ for any fixed
+$0<c<(\log 2)/(2C)$ once $d$ is sufficiently large.
+
+
+\section{A polynomial with many roots}\label{sec:scalar}
+
+For $n\ge1$ let $D=2^n-1$ and put
+\begin{equation}\label{eq:pn}
+               P_n(X)=\sum_{a=0}^{D}(-1)^a4^{-a^2}X^a .
+\end{equation}
+The zeros of the corresponding partial theta series were studied by
+Hardy \cite{hardy}. Petrovitch \cite[pp.~41--42]{petrovitch}
+explicitly treats the finite sums with coefficients $q^{a^2}$ for
+$0<q\le1/3$. Here $q=1/4$ and the argument is $-X$.
+In arithmetic complexity the same example occurs as $g_{n,2}(-4^{-D}X)$ of Garc\'ia-Marco,
+Koiran and Tavenas \cite[Lemma 4]{gkt}, where
+$g_{n,s}(X)=\sum_{a=0}^{D}2^{sa(D-a)}X^a$. The absolute coefficients
+have consecutive log-concavity ratios $16>4$, so the classical criteria
+of Hutchinson and Kurtz apply \cite{hutchinson,kurtz}.
+A direct estimate gives useful locations. For $j=0,\ldots,D$,
+\begin{equation}\label{eq:sign}
+ (-1)^j4^{-j^2}P_n(16^j)
+    =\sum_{a=0}^{D}(-1)^{a-j}4^{-(a-j)^2}
+    \ge 1-2\sum_{l\ge1}4^{-l}=\tfrac13 .
+\end{equation}
+Each of the $D$ gaps between successive samples contains a root.
+Since the degree is $D$, there is exactly one root in each gap,
+and it is simple. Figure~\ref{fig:roots} plots the first few
+oscillations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.97\linewidth]{gaussian.pdf}
+\caption{The function $4^{-s^2}P_3(16^s)$. At each marked point
+one term has magnitude one and the others together have magnitude
+at most $2/3$.}
+\label{fig:roots}
+\end{figure}
+
+\subsection{The cost of a formula}
+At the leaves allow monomials $cX^a$, including constants and zero.
+At level $i$ above the leaves take expressions of the form
+\begin{equation}\label{eq:formula}
+             \sum_{j=1}^{k_i} c_j \prod_{u=1}^{r_i} F_{ju}(X),
+\end{equation}
+where each $F_{ju}$ is from the preceding level. We use positive
+integers $k_i,r_i$ common to all expressions at level $i$, padding
+with zeros when necessary. All exponents are nonnegative integers.
+Unless specified otherwise, $c,c_j\in\R$ and may have either sign.
+Define
+\[
+                      S=\prod_i k_i,\qquad R=\prod_i r_i .
+\]
+The full tree contains at most $SR$ monomial leaves, counting repeated
+uses separately. We track $S$ and $R$ separately because a product
+will cost more motions than a sum. We impose no bound on the bit
+lengths of rational coefficients.
+
+\begin{lemma}\label{lem:formula}
+For all sufficiently large $n$, the polynomial \eqref{eq:pn} has a
+formula \eqref{eq:formula} over $\Q$ with
+\[
+             \log S=O(n/\sqrt{\log n}),\qquad R\le n^{1/4}.
+\]
+Each $r_i$ is a power of two and every leaf exponent is less than $2^n$.
+\end{lemma}
+
+We prove the lemma in three steps. First we compute the square in
+the exponent of $4$ from short integers. This expresses $P_n$ as
+a sum of products of table entries, with equality conditions between
+tables. Section~\ref{sec:rectangle} gives an identity for pairs of
+these conditions. Section~\ref{sec:merge} uses the identity
+recursively and sums the costs.
+
+\subsection{Interpolating a square}
+We use the evaluation and interpolation of digit polynomials
+familiar from integer multiplication \cite{toom}. Take the largest $g=2^{2^\ell}\le n^{1/4}$ with $\ell$ a nonnegative
+integer. The next such value is $g^2$, so $g>n^{1/8}$. Put
+$w=\lceil n/g^2\rceil$ and $b=2^w$. Write $a$ in base $b$, padding
+its $n$ bits with zeros up to length $wg^2$. Place digit $p+gq$
+in row $p$, column $q$ of a square array, with both indices
+starting at zero. Call it $b_{pq}$. Define
+\[
+ h_p(Z)=\sum_{q=0}^{g-1} b_{pq}Z^q,\qquad
+ H(Z)=\sum_{p=0}^{g-1} b^p h_p(Z),\qquad T=b^g .
+\]
+Then $H(T)=a$. Since $H^2$ has degree at most $2g-2$, interpolation
+at $0,\ldots,2g-1$ gives
+\begin{equation}\label{eq:square}
+        a^2=\sum_{u=0}^{2g-1}L_u(T)H(u)^2,\qquad
+        H(u)=\sum_{p=0}^{g-1} b^p h_p(u),
+\end{equation}
+where $L_u$ is the Lagrange basis polynomial at $u$. The weights are
+integers. Indeed, writing $m=2g-1<T$, the product formula gives
+\[
+             L_u(T)=(-1)^{m-u}\binom Tu\binom{T-u-1}{m-u}.
+\]
+For example, when $g=2$ the two rows give linear polynomials.
+Their values at $0,1,2,3$ are smaller than $4b$, yet suffice to
+recover $(h_0+bh_1)^2$ at $b^2$.
+
+In general, each integer $h_p(u)$ lies in $[0,b(2g)^{g+1})$ and
+fits in
+\[
+              \lambda=w+\big\lceil(g+1)\log_2(2g)\big\rceil
+                       =O(n/g^2)
+\]
+bits. Here we used $g^3\log(2g)=o(n)$. For fixed $p$ these values
+determine $h_p$ uniquely. For fixed $u$ they determine $H(u)$.
+The advantage of \eqref{eq:square} is now visible. Each row supplies
+a signed monomial, and each interpolation node supplies a scalar,
+with product
+\begin{equation}\label{eq:contrib}
+ \prod_{p=0}^{g-1}(-X)^{b^p h_p(T)}
+ \prod_{u=0}^{2g-1}4^{-L_u(T)H(u)^2}
+                         =(-1)^a4^{-a^2}X^a .
+\end{equation}
+
+\subsection{One table per vertex}
+Let a vertex $i$ serve as row $i$ and as both interpolation nodes
+$i,i+g$. For each ordered pair $(p,i)$, including $p=i$, use two
+directed edges from $p$ to $i$ for $h_p(i)$ and $h_p(i+g)$.
+An edge $e$ has two independent labels $s_e,t_e$, at its source
+and target respectively, in $\{0,\ldots,2^\lambda-1\}$. Write
+$[\mathcal E]$ for the indicator of a condition $\mathcal E$.
+
+The table $A_i$ depends only on labels at ends incident to $i$.
+If the outgoing labels are not the evaluations of a row polynomial
+$h_i$ with valid digits and padding, the table entry is zero.
+Otherwise start the entry with $(-X)^{b^i h_i(T)}$. For each of
+$u=i,i+g$, take the incoming labels $v_p$ of the appropriate
+edges and multiply the entry by $4^{-L_u(T)z^2}$, where
+$z=\sum_p b^p v_p$. Each entry is a rational scalar times a
+monomial of degree less than $2^n$. With $s,t$ denoting the
+two full lists of labels, we have
+\begin{equation}\label{eq:graph}
+              P_n(X)=\sum_{s,t}\prod_e [s_e=t_e]\prod_i A_i .
+\end{equation}
+In fact, once the $n$ bits of $a$ are given, every label is forced.
+Conversely each nonzero summand determines those bits, and its
+value is \eqref{eq:contrib}. This argument allows loops because
+even on a loop the two labels are separate arguments in the table.
+
+\subsection{Integer partitions as labels}
+Let $\Partitions(e)$ be the multisets of positive integers of sum
+$e$, and put $p(e)=|\Partitions(e)|$, including $p(0)=1$.
+A $\lambda$-bit string selects a subset of $\{2,\ldots,\lambda+1\}$.
+Add ones to bring its sum to $(\lambda+1)^2$. The result determines
+the string, so we can use this partition at each end of an edge
+and set the tables to zero off the image. Equation~\eqref{eq:graph}
+is unchanged.
+
+Call $e$ the \emph{weight} of a label ranging over $\Partitions(e)$.
+Counting each edge once, the number of vertices $K_0$, number of
+edges $M_0$ and total weight $E_0$ are
+\begin{equation}\label{eq:initial}
+ K_0=g,\qquad M_0=2g^2,\qquad
+ E_0=M_0(\lambda+1)^2=O(n^2/g^2).
+\end{equation}
+Thus $M_0E_0=O(n^2)$. The reason to use partitions is that
+$\log p(e)=O(\sqrt e)$. Halving the number of edges while keeping
+their total weight bounded will reduce the cost of summing over
+their labels.
+
+\section{Two ways to separate a pair of equalities}\label{sec:rectangle}
+
+Arrange four partitions in the order
+$\left(\begin{smallmatrix}a&b\\ d&c\end{smallmatrix}\right)$,
+with $a,c\in\Partitions(m)$ and $b,d\in\Partitions(n)$.
+In this section $m,n$ are any nonnegative weights. Put $L=m+n$.
+We need to separate the function $[a=c][b=d]$ into factors
+that depend on one row or one column each. Figure~\ref{fig:rectangle}
+shows the two choices.
+
+\begin{lemma}\label{lem:rectangle}
+There are rational-valued functions $F_s$ such that
+\begin{equation}\label{eq:sep}
+            [a=c][b=d]=\sum_{s=0}^{2L}F_s(a,b,c,d).
+\end{equation}
+For each fixed $s$, putting $s'=2L-s$, the \emph{same} function
+admits both representations
+\begin{align}
+ F_s(a,b,c,d)
+   &=\sum_{j=1}^{(s+1)^2}\ \sum_{\pi\in\Partitions(s)}
+           U_j(\pi,a,b)\, V_j(\pi,c,d), \label{eq:row}\\
+   &=\sum_{j=1}^{(s'+1)^2}\ \sum_{\pi\in\Partitions(s')}
+           \widetilde U_j(\pi,a,d)\,\widetilde V_j(\pi,c,b).
+           \label{eq:col}
+\end{align}
+All four families of factors take rational values and may depend on $s$.
+\end{lemma}
+
+The complementary weights and recursive grouping are based on
+Claude \cite[\S2.5 and Appendices A and B, especially Lemmas 9--10]{claude}.
+For the earlier use of two ways to separate four indices see
+Hrube\v{s}, Wigderson and Yehudayoff \cite[Lemma 3.5]{hwy}.
+Related decompositions of crossing equalities appear in work of
+Khoruzhii \cite{khoruzhii} and Pokutta \cite{pokutta}.
+We prove the version needed here by matching the individual parts
+of the four partitions. It is important that the choice between
+\eqref{eq:row} and \eqref{eq:col} can be postponed until $s$ is known
+for \emph{every} rectangle in a grid.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{rectangle.pdf}
+\caption{After the choice of $s$, the line joining the groups
+represents a single shared partition. Its weight is $s$ for
+the rows and $2L-s$ for the columns.}
+\label{fig:rectangle}
+\end{figure}
+
+\subsection{Scalar orthogonality}
+Use $[z^j]$ for extraction of a coefficient. For $k,q\ge1$ define
+\[
+ B_{kq}(t)=k(1-t)[z^{q-1}](1-z)^{k-1}(1-tz)^{-k-1}.
+\]
+It is a polynomial of degree at most $q$ and vanishes at $1$.
+The identity we need is
+\begin{equation}\label{eq:orth}
+            \sum_{k\ge1}\frac{t^k}{k}B_{kq}(t)B_{kr}(t)
+                     =q\,t^q[q=r]\qquad(q,r\ge1).
+\end{equation}
+This is Meixner orthogonality \cite{meixner} in a different normalization.
+For $0<t<1$ the generating function in
+\cite[Eq.~18.23.4 and Table~18.19.1]{dlmf} gives
+$B_{kq}(t)=k(1-t)q\,t^{q-1}M_{q-1}(k-1;2,t)$.
+
+We use \eqref{eq:orth} as a formal power series identity.
+Extract $[z^{q-1}w^{r-1}]$ from
+\[
+ (1-t)^2\sum_{k\ge1}kt^k
+       \frac{((1-z)(1-w))^{k-1}}{((1-tz)(1-tw))^{k+1}}
+               =\frac{t}{(1-tzw)^2}.
+\]
+To sum the left side use $\sum_{k\ge1}kx^{k-1}=(1-x)^{-2}$
+and the factorization
+\[
+ (1-tz)(1-tw)-t(1-z)(1-w)=(1-t)(1-tzw).
+\]
+Through any given order in $t$ only finitely many $k$ contribute.
+
+\subsection{A polynomial obtained by matching parts}
+\begin{proof}[Proof of Lemma~\ref{lem:rectangle}]
+Distinguish all occurrences of each part, even parts of equal
+value at the same corner. Give a pair of parts of values $p,q$
+the following weight according to their positions.
+\[
+\begin{array}{ll}
+ \text{same corner}     & 0\\
+ \text{opposite corners}& p\,t^p[p=q]\\
+ \text{same column, different corners} & t^p B_{pq}(t)\\
+ \text{same row, different corners}    & t^q B_{pq}(1/t)
+\end{array}
+\]
+In the last two lines $p$ comes from $a$ or $c$ and $q$ from $b$ or
+$d$. Multiply the weights in each perfect matching and sum over
+all matchings to obtain $H_{abcd}(t)$. The empty matching contributes
+one. All weights are polynomials of degree at most $p+q$. Interchanging
+$b,d$ replaces each weight $W(t)$ by $t^{p+q}W(1/t)$. Consequently
+\begin{equation}\label{eq:reverse}
+      \deg H_{abcd}\le2L,\qquad H_{adcb}(t)=t^{2L}H_{abcd}(1/t).
+\end{equation}
+
+At $t=1$ only matches of equal values on the diagonals survive.
+For a partition $\pi$ let $m_k(\pi)$ count its parts of size $k$
+and put $u(\pi)=\prod_{k\ge1} k^{m_k(\pi)}m_k(\pi)!$.
+The factorials count bijections between equal parts on opposite
+corners. Thus $H_{abcd}(1)=u(a)u(b)[a=c][b=d]$.
+Equation~\eqref{eq:sep} now holds with
+\[
+                   F_s=\frac{[t^s]H_{abcd}(t)}{u(a)u(b)} .
+\]
+
+For example, let each partition be the singleton $(1)$. The
+three possible matchings contribute $t^2$, $t^2(1-t)^2$ and
+$(t-1)^2$. Thus the five coefficients in \eqref{eq:sep} are
+$1,-2,3,-2,1$. They sum to one by cancellation.
+
+To separate the rows, consider all pairs joining the top to the
+bottom. For a part $x$ of value $p$ in $a$ or $c$ set $f_k(x)=k[p=k]$.
+For a part of value $q$ in $b$ or $d$ put $f_k(x)=B_{kq}(t)$.
+Each pair $x,y$ joining the two rows has weight
+\[
+                    \sum_{k\ge1}\frac{t^k}{k}f_k(x)f_k(y).
+\]
+For the diagonal $b,d$ this is \eqref{eq:orth}. Otherwise at most
+one term is nonzero, giving the specified diagonal or column weight.
+
+Expand these pair weights. The chosen indices $k$ form a multiset
+$\sigma$ of sum $e$. For each fixed $\sigma$, sum independently in
+each row over partial matchings within that row. Assign the indices
+in $\sigma$ to the unmatched parts in every distinct way. Multiply
+the within-row weights by $f_k(x)$ for each such assignment. Call
+the resulting row polynomials $D_\sigma(a,b)$ and $D_\sigma(c,d)$.
+There are $\prod_k m_k(\sigma)!$ ways to join two assignments,
+since parts bearing the same index can be paired arbitrarily between
+rows. Thus the contribution for $\sigma$ is exactly
+\[
+    t^e\prod_{k\ge1}\frac{m_k(\sigma)!}{k^{m_k(\sigma)}}
+             \,D_\sigma(a,b)D_\sigma(c,d).
+\]
+This accounts for every matching once with its full multiplicity.
+
+To extract $[t^s]$ take $e\le s$ and orders $i,s-e-i$ from the
+row polynomials. For fixed $e$ inject $\Partitions(e)$ into
+$\Partitions(s)$ by adding $s-e$ ones. Set the factors to zero
+off the image. The pair $(e,i)$ has at most $(s+1)^2$ possibilities.
+Absorb all scalar factors, including $1/(u(a)u(b))$, into the row
+functions. This gives \eqref{eq:row}. By \eqref{eq:reverse},
+\[
+      F_s(a,b,c,d)=\frac{u(d)}{u(b)}F_{2L-s}(a,d,c,b).
+\]
+Apply the row decomposition on the right. Absorb $u(d)$ in
+the first factor and $1/u(b)$ in the second. This gives \eqref{eq:col}.
+\end{proof}
+
+
+\section{Reducing the grid and counting the operations}\label{sec:merge}
+
+The value of a graph means the sum in \eqref{eq:graph}, now with
+partitions as labels and polynomials as table entries. At a given
+stage suppose there are $K=h^2$ vertices, with $h$ even, and $b$
+directed edges from each vertex to each vertex, with $b$ even.
+The symbol $b$ in this section counts parallel edges. Each edge
+has a specified nonnegative weight. Let $M=bK^2$ and let $E$ be
+the sum of the weights.
+
+\begin{lemma}\label{lem:merge}
+The value of this graph is a sum of at most $(2E+2)^{3M/2}$ graph
+values. Each new graph has $h$ vertices, $bh^2/2$ directed edges
+per ordered pair, $M/2$ edges in total and total weight at most $E$.
+In each new graph the vertices represent disjoint blocks of $h$
+old vertices. Each new entry is a sum of at most
+$\exp(6\sqrt{ME/h})$ rational multiples of products, each product
+using one entry from every old vertex in the corresponding block.
+\end{lemma}
+
+\begin{proof}
+Arrange the vertices in an $h$ by $h$ grid. Number the $b$ parallel
+edges at each ordered pair by the same list, grouped into $b/2$
+pairs with tags 0 and 1. For each pair of numbers and all ordered
+indices $i,j,k,l$, match the two edges
+\[
+ \begin{aligned}
+       (i,j)&\longrightarrow(k,l) &&\text{with tag 0},\\
+       (i,l)&\longrightarrow(k,j) &&\text{with tag 1}.
+ \end{aligned}
+\]
+These are the two diagonals of Figure~\ref{fig:rectangle}. Every
+edge is used once. Coincidences among the vertices do not identify
+the separate arguments at their edge ends.
+
+First expand \eqref{eq:sep} for all $M/2$ pairs. In any summand
+the total of the row weights $s$ and the total of the column
+weights $2L-s$ add to $2E$. Use the direction with smaller total
+for all pairs in that summand. Now expand the outer indices of
+\eqref{eq:row} or \eqref{eq:col}, leaving the shared partition
+labels to be summed later. For each pair there were at most
+$2E+1$ choices of $s$ and at most $(2E+1)^2$ choices of outer
+index. This gives the claimed bound on the number of graphs.
+
+If grouping by rows, merge each row into one vertex. The shared
+label goes from $i$ to $k$, with its two factors assigned to the
+respective rows. If grouping by columns, it goes from $j$ to $l$.
+In either case the free pair of indices gives $h^2$ choices, so
+the new multiplicity is $bh^2/2$, again even. Write each shared
+label as two end labels with an equality indicator to recover
+the form \eqref{eq:graph}.
+
+Fix the new labels incident to a merged vertex. To form its table
+entry, sum over all the old end labels there. In each summand
+multiply the $h$ old table entries by all the assigned scalar
+factors. The removal of the old equalities makes this regrouping
+exact by distributivity. It works also when both new ends belong
+to the same vertex.
+
+There are $2M/h$ old end labels there and the sum of their weights is
+at most $2E$, since each edge has two ends. To count assignments
+use $\log p(e)\le3\sqrt e$. Indeed for $e>0$ put $t=1/\sqrt e$.
+The generating function for partitions gives
+\[
+ \begin{aligned}
+    p(e)\exp(-te)&\le\prod_{j\ge1}(1-\exp(-tj))^{-1},\\
+    \log\prod_{j\ge1}(1-\exp(-tj))^{-1}
+       &=\sum_{k\ge1}\frac1{k(\exp(tk)-1)}\le\frac2t .
+ \end{aligned}
+\]
+The bound also holds at $e=0$. Cauchy--Schwarz now bounds the
+logarithm of the number of assignments by
+$3\sqrt{(2M/h)(2E)}$.
+\end{proof}
+
+\subsection{Counting every repeated subexpression}
+\begin{proof}[Proof of Lemma~\ref{lem:formula}]
+Begin with \eqref{eq:initial}. After $i=0,\ldots,\ell$ applications
+of Lemma~\ref{lem:merge}, the parameters on every branch satisfy
+\[
+       K_i=2^{2^{\ell-i}},\qquad M_i=2^{-i}M_0,\qquad E_i\le E_0.
+\]
+At the last stage there are two vertices. Sum their product over
+the common edge labels directly. This costs at most
+$\exp(3\sqrt{M_\ell E_0})$ choices.
+
+Put the choices of graphs at all stages and the final assignments
+in the outermost sum of \eqref{eq:formula}. Each of its products
+has two factors. Then, working backwards, expand each new table
+entry separately by the last clause of Lemma~\ref{lem:merge}.
+The product of the arities on each path is
+$R=2\prod_{i<\ell}K_{i+1}=K_0$, since $K_{i+1}^2=K_i$.
+The bounds are uniform over all branches and all label assignments,
+so sums can be padded to the same length at each level. Thus
+\begin{equation}\label{eq:sumcost}
+ \log S=O\left(\sum_{i<\ell}M_i\log(E_0+2)
+        +\sqrt{M_\ell E_0}
+        +\sum_{i<\ell}\sqrt{M_i E_0/K_{i+1}}\right).
+\end{equation}
+The first term is $O(n^{1/2}\log n)$. In the last sum set
+$j=\ell-i$ and divide by $\sqrt{M_\ell E_0}$. The result is bounded
+by the convergent series $\sum_{j\ge1}2^{(j-2^{j-1})/2}$. Finally
+$2^\ell=\log_2 K_0\asymp\log n$ and $M_0E_0=O(n^2)$, so
+$\sqrt{M_\ell E_0}=O(n/\sqrt{\log n})$. The leaves and their
+exponents come from \eqref{eq:graph}. This proves the lemma.
+\end{proof}
+
+\subsection{A consequence for sparse products}\label{sec:tau}
+The rest of the paper uses Lemma~\ref{lem:formula}. We record separately
+what happens if we stop the recursion before reaching two vertices.
+Koiran \cite[Conjecture 3]{koiran} asked if the number of distinct
+real roots of a nonzero sum of $k$ products of $r$ real polynomials
+with at most $t$ terms apiece is polynomially bounded in $k,r,t$.
+See also \cite{hrubes,kpt}. This is the real $\tau$-conjecture.
+
+\begin{corollary}\label{cor:tau}
+In the class just described, the number of distinct simple positive
+roots exceeds every polynomial bound in $krt$, even if the
+coefficients are required to be integers.
+\end{corollary}
+
+\begin{proof}
+Stop at the first $i$ with $K_i\le\log n$. Then
+$K_i>\sqrt{\log n}$ and $2^i=\log K_0/\log K_i$.
+In each graph, a remaining vertex groups $K_0/K_i$ of the original
+digit rows. Each row uses $wK_0=O(n/K_0)$ bit positions.
+To see the bound on the support of one table entry, expand it
+completely. Each nonzero term selects one original monomial from
+each of these rows. The exponent is a sum of powers of two from
+the corresponding disjoint sets of bit positions, with no
+repetitions. There are at most $t=\exp(O(n/K_i))$ possible exponents,
+no matter how many terms in the expansion share an exponent.
+
+Summing directly over the surviving labels gives
+\[
+ P_n=\sum_{a=1}^k\prod_{j=1}^r P_{aj},\qquad
+ r=K_i,\qquad |\supp P_{aj}|\le t,
+\]
+with rational coefficients. Only the global choices and the
+final assignments are charged to $k$. They give
+\[
+ \log k=O\bigl(n^{1/2}\log n+\sqrt{M_i E_0}\bigr)
+        =O\bigl(n\sqrt{\log\log n/\log n}\bigr).
+\]
+Thus $krt=2^{o(n)}$ while the number of simple positive roots
+is $2^n-1$. Multiplying each factor by the same common multiple
+of all coefficient denominators multiplies $P_n$ by a nonzero
+constant and gives integer coefficients.
+\end{proof}
+
+The factors allow cancellation, an important distinction from
+the nonnegative-coefficient setting of \cite{gkt}. The roots counted
+here are real. This argument makes no assertion about counting
+integer roots of polynomials given by constant-free circuits
+\cite[Problem 4]{smale}.
+
+\section{Realization on an annulus}\label{sec:planar}
+
+Smale \cite[Problem 13, discussion of Pugh's equation]{smale}
+attributes to McMullen the idea of using Lie brackets of scalar
+vector fields to produce return maps. Here we count the motions
+needed to multiply two functions and the degree needed to realize
+those motions autonomously. For other constructions of nested
+limit cycles using an annulus of periodic orbits, see
+\cite{dmt,cen,lundberg,sextic}. In particular, the reduction to scalar
+passages, the control of first returns and the count of degrees
+draw on \cite{sextic}.
+
+\begin{lemma}\label{lem:planar}
+Suppose a nonzero polynomial $F$ given by \eqref{eq:formula} with
+each $r_i$ a power of two has $N\ge1$ distinct simple positive roots.
+There exists a real planar polynomial field of degree at most
+$15SR^3+3$ with at least $N$ nested hyperbolic limit cycles.
+Both components can be made to have any prescribed common degree
+$d\ge 15SR^3+3$.
+\end{lemma}
+
+We work first in the coordinate $s=\log X$, using scalar motions
+that can be composed and inverted. We then approximate each by
+motions whose velocities are ratios of affine functions. Throughout this part, all approximations can
+be made on slightly enlarged compact intervals.
+
+\subsection{The ideal motions}
+Use finite compositions of the flows of $\dot s=e^{bs}$,
+$b\in\R$, for times that are real multiples of positive integer
+powers of a common parameter $h$. Negative times are allowed.
+At $h=0$ each motion is the identity. On any fixed compact
+interval the motions, inverses and all finite compositions are
+analytic in $s,h$ for $|h|$ sufficiently small.
+
+Say a function $f$ is obtained in $\ell$ motions if there is
+a composition $U_h$ of at most that length, with
+\[
+             U_h(s)=s+h^u f(s)+O(h^{u+1}),\qquad u\in\Z_{\ge1}.
+\]
+We allow the coefficient to be zero. The expansion holds in
+$C^k$ in $s$ on compact intervals for each fixed $k$, by joint
+analyticity. Rescaling
+$h$ by a positive constant and inverting the map when
+necessary gives any nonzero real multiple of $f$. To add two
+coefficients, substitute positive integer powers of $h$ so both
+orders agree, then compose. Costs add.
+
+If $U_h,V_h$ have coefficients $f,g$ at orders $u,v$, respectively,
+the composition $V_h^{-1}\circ U_h^{-1}\circ V_h\circ U_h$
+has coefficient $[f,g]=fg'-f'g$ at order $u+v$ with no
+lower-order displacement. Indeed the difference
+$V_h\circ U_h-U_h\circ V_h$ has this expansion by Taylor's
+formula applied to the two displacements. Composing with
+$(U_h\circ V_h)^{-1}$ preserves the leading difference.
+
+\subsection{An exact product identity}
+Maintain the ability to obtain $e^{as}f(s)$ for any prescribed
+real $a$ at the same cost. Each monomial at a leaf of \eqref{eq:formula}
+has this property at cost one by shifting its exponent. For a product use
+$b=(a-1)/2$ and $c=(a+1)/2$. Then
+\begin{equation}\label{eq:product}
+  \tfrac12\Big([e^{bs}f,e^{cs}g]-[e^{cs}f,e^{bs}g]\Big)
+                               = e^{as}fg.
+\end{equation}
+In the first bracket, after removing $e^{as}$, we get
+$[f,g]+(c-b)fg$. The second changes the sign of the product
+term. Each bracket uses two copies of each constituent, so
+\eqref{eq:product} costs at most eight times the larger length.
+A balanced binary product of $r_i$ factors costs at most
+$8^{\log_2 r_i}=r_i^3$ times that maximum. The sums at level
+$i$ give a further factor $k_i$. Thus $F(e^s)$ with shift
+zero costs at most $SR^3$ ideal motions.
+
+Around each of the $N$ simple roots in log coordinates take
+a small closed interval, all disjoint, with opposite endpoint
+signs and derivative bounded away from zero. Fix a compact
+interval containing them in its interior. For a sufficiently
+small \emph{fixed} $h>0$, the displacement divided by $h^u$
+has the same properties. Further sufficiently small $C^1$
+perturbations of the composition therefore retain $N$ simple
+fixed points.
+
+\subsection{Three rational motions per ideal motion}
+The case of exponent zero is a translation. A large exponent
+must be realized without a proportional increase in degree. For
+$b\ne0$, straighten $\dot s=e^{bs}$ by
+$H(s)=\int_0^s e^{-bv}\dd v$. Its time-$\lambda$ map is
+$H^{-1}(H(s)+\lambda)$ where defined. We approximate it using
+three time-one maps. The first compresses the interval on the scale
+$Ae^{-A}$. We translate on that scale and undo the compression.
+All three velocities will be ratios of affine functions.
+
+Let $G_A$ be the time-one map of
+\[
+              \dot s=\frac{2A}{b}\frac{A-bs}{1+A-bs}.
+\]
+In the coordinate $v=A-bs$ the velocity is $-2Av/(1+v)$.
+Starting at $v_0=A-bs>0$, we end at $v_1=A-bG_A(s)$ with
+$v_1>0$ and $v_1 e^{v_1}=v_0e^{v_0-2A}$. Consequently
+\[
+ \frac{e^A}{A}G_A'(s)=e^{-bs}\frac{1+A-bs}{A}
+                           \frac{e^{-v_1}}{1+v_1}\longrightarrow e^{-bs}
+\]
+uniformly on each fixed compact interval, as $v_1\to0$ uniformly.
+The denominator stays positive throughout the motion.
+Thus $H_A=(G_A-G_A(0))e^A/A$ converges to $H$ in $C^1$.
+On compact intervals where the ideal map exists we get
+\[
+   G_A^{-1}\big(G_A(s)+\lambda A e^{-A}\big)
+       =H_A^{-1}\big(H_A(s)+\lambda\big)
+       \longrightarrow H^{-1}\big(H(s)+\lambda\big)
+\]
+in $C^1$. For the inverses, use a larger compact interval
+containing the ideal outputs in its interior, on which $H'$
+has a positive lower bound. Use the negative velocity for
+$G_A^{-1}$. Apply this construction to the finitely many ideal
+motions on neighborhoods of their respective input intervals.
+We now have $L\le3SR^3$ rational motions with the required
+fixed points. The motions stay away from the poles.
+
+\subsection{Executing the motions in one turn}
+For motion $j$ of velocity $A_j/B_j$ replace the velocity by
+\[
+           g_j(s)=N_j(s)/D_j(s)
+               =A_j(s)B_j(s)/(B_j(s)^2+\eps^2).
+\]
+On compact sets of trajectories avoiding the poles the time-one maps converge in $C^1$
+as $\eps\downarrow0$ by the scalar and variational equations.
+Fix a sufficiently small $\eps>0$. The velocities are now smooth
+on the line and have at most linear growth.
+
+Choose $0<\theta_1<\cdots<\theta_L<2\pi$ and $0<\alpha<1$. Put
+\begin{equation}\label{eq:pulse}
+     \frac{\dd s}{\dd\theta}=\sum_{j=1}^L p_j(\theta)g_j(s),
+ \qquad p_j(\theta)=\frac{1-\alpha^2}
+       {2\pi(1-2\alpha\cos(\theta-\theta_j)+\alpha^2)}
+ .
+\end{equation}
+The Poisson kernels have integral one per turn and concentrate at
+their centers as $\alpha\uparrow1$. Truncate them to disjoint
+intervals about the centers and normalize each to unit integral.
+With these truncated kernels \eqref{eq:pulse} exactly executes the composition.
+
+The $L^1$ distance of each original kernel in \eqref{eq:pulse} to its
+truncation tends to zero. The integral of the sum is $L$,
+and linear growth gives a common compact bound for solutions from the chosen input interval. On this compact set the $g_j$ and their first two
+derivatives are bounded. Gronwall's inequality first for the
+state, then for its initial-state derivative, gives $C^1$
+convergence of the one-turn map to the composition. Fix
+$\alpha<1$ sufficiently near one to retain the simple fixed points.
+
+\subsection{Clearing the denominators}
+Let $(x,y)$ be plane coordinates and let $\rho>0$. Set
+\[
+ \begin{aligned}
+    q_0 &= x^2+y^2, & s &= (q_0-1)/\rho,\\
+    E_j &= 1-2\alpha(x\cos\theta_j+y\sin\theta_j)+\alpha^2,
+      & C_j &= E_j D_j(s),\\
+    C &= \prod_j C_j, &
+    P &=\frac{1-\alpha^2}{2\pi}\sum_j N_j(s)\prod_{i\ne j} C_i .
+ \end{aligned}
+\]
+Use the real polynomial field
+\begin{equation}\label{eq:annulus}
+      (\dot x,\dot y)=2 q_0 C(x,y)\,(-y,x)+\rho P(x,y)\,(x,y).
+\end{equation}
+Each $C_j$ has total degree at most five, each $N_j(s)$ at
+most four. Hence the degree of \eqref{eq:annulus} is at most $5L+3\le15SR^3+3$.
+
+Choose a compact $s$-interval with all the relevant scalar trajectories
+in its interior. On the corresponding annulus $C>0$ for small $\rho$. Indeed
+$(x,y)=\sqrt{1+\rho s}\,(\cos\theta,\sin\theta)$, and in the
+limit each angular denominator is at least $(1-\alpha)^2$.
+The angular velocity is $2 q_0 C$. Since $\dot s=2q_0P$, the
+exact scalar equation is $\dd s/\dd\theta=P/C$. In the given
+coordinates its right side and derivatives converge uniformly
+on the compact cylinder to those in \eqref{eq:pulse}. The limiting trajectories have a
+positive margin from the boundary of the cylinder. Continuous
+dependence up to the first exit therefore keeps the perturbed
+trajectories inside for the full turn. Their angular speed has a
+positive lower bound there, so the physical return time is finite.
+The one-turn map converges in $C^1$ as $\rho\downarrow0$. This approximation
+is taken after all the other scales have been fixed.
+
+\subsection{Isolation, nesting and degree}
+Each retained fixed point is a simple zero of the displacement.
+Since $\dot\theta>0$ on the annulus, one turn gives a genuine
+first return to the initial ray. Its derivative is positive by the scalar variational
+equation, and differs from one. The orbit is hyperbolic. In one of the
+two time directions a small interval around the fixed point
+contracts under return. The flow of its interior covers an
+open neighborhood of the orbit. All trajectories meeting it
+approach the orbit in that time direction, excluding every
+other periodic orbit.
+The radial graphs are strictly ordered by scalar uniqueness,
+so these are different, nested cycles. This proves the existence claim in Lemma~\ref{lem:planar}.
+
+If the actual degree is $d_0<d$, multiply both components by
+$(x+a)^{d-d_0}$, where $a$ makes $x+a$ positive on the annulus.
+This preserves the return map there and gives exact degree $d$.
+Finally, in coordinates rotated by a generic angle, both components
+have degree $d$. Indeed the pair of top homogeneous parts is nonzero,
+and both projections onto generic orthogonal axes are
+nonzero. The change of variables preserves the ordering of the
+radial graphs. This completes the proof of Lemma~\ref{lem:planar}. \qed
+
+Taking $F=P_n$ gives $2^n-1$ cycles. By Lemma~\ref{lem:formula},
+$\log(15SR^3+3)=O(n/\sqrt{\log n})$. Section~\ref{sec:scale}
+now proves Theorem~\ref{thm:main}(1).
+
+
+
+\clearpage
+\section{Compositions of increasing scalar maps}\label{sec:words}
+
+We turn to the classical Li\'enard system \eqref{eq:model}.
+In either half-plane an excursion from the $y$-axis back to the
+$y$-axis has an upper and a lower branch. On the upper branch, $y$
+increases as one moves from the turning point towards the axis, on
+either side. We will use this direction of traversal to realize a
+composition of scalar maps on each side. The sign changes needed
+for many cycles will come from the \emph{difference} of the two
+compositions. The problem of joining their lower branches is treated
+in Section~\ref{sec:classical}.
+
+For $c>0$ and a nonnegative real polynomial $Q$ of positive even
+degree with positive leading coefficient, define $\Psi_{c,Q}$ by
+\begin{equation}\label{eq:elementary}
+   \frac{\dd Z}{\dd v}=\frac{c}{Z+Q(v)},\qquad
+   Z(-\infty)=z>0,\qquad \Psi_{c,Q}(z)=Z(+\infty).
+\end{equation}
+We call $Q$ the profile of the map. A \emph{word} $W$ is a list of
+such maps, applied in the order listed. We denote its length by
+$|W|$ and also write $W$ for the resulting map. The empty word
+gives the identity. Each nonempty word takes $z$ to a value
+strictly greater than $z$.
+
+\begin{lemma}\label{lem:words}
+Let a formula of type \eqref{eq:formula}, with each $r_i$ a power of
+two and each leaf exponent less than $2^n$, give a nonzero polynomial
+$F$ with $N$ distinct simple positive roots. For every integer
+$h\ge1$ there are two words $A_+,A_-$ such that $A_+-A_-$ has at least
+$N$ distinct simple positive zeros. Their lengths are at most $J$
+and the degrees of their polynomials $Q$ are at most $m$, where
+$J\ge1$ and $m\ge2$ are integers satisfying
+\begin{equation}\label{eq:word-bounds}
+  \log J\le\log S+O(Rh),\qquad
+  \log m=O\bigl(n/h+h\log(2h)\bigr).
+\end{equation}
+The implied constants are absolute.
+\end{lemma}
+
+\subsection{Differences of elementary maps}
+To examine \eqref{eq:elementary} near the identity, set $c=u\lambda$
+with $\lambda>0$. The substitution $v=\tan\theta$ gives, for $q=\deg Q$,
+\[
+  \frac{\dd Z}{\dd\theta}
+   =\frac{u\lambda\cos^{q-2}\theta}
+          {Z\cos^q\theta+\cos^q\theta\,Q(\tan\theta)}.
+\]
+The denominator extends analytically to $[-\pi/2,\pi/2]$. It is
+positive there for $Z>0$, since its endpoint values equal the leading
+coefficient of $Q$. For $u>0$ the speed is bounded on $Z\ge z$, so
+the solution exists on the whole interval. Uniqueness preserves the
+order of inputs. At $u=0$ the solution is constant. Analytic dependence
+on the initial value and on parameters now gives a Taylor expansion
+in $u$ for the map, also when the coefficients of $Q$ vary analytically
+with $u$ and the denominator is positive at $u=0$. On compact intervals
+of positive inputs the expansions of all finite compositions can be
+differentiated in $z$ to any fixed order, with uniform remainder estimates.
+
+For even $q$ and odd $j$ with $1\le j<q$, take
+$Q_0(v)=v^q$ and $Q_u(v)=v^q+u v^{j-1}$. Both are admissible for
+$u>0$. The first variations of the two solutions coincide.
+Consequently, when the factor $u$ is taken out of their velocities,
+the terms from varying $Z$ cancel in the first derivative at $u=0$.
+This gives
+\begin{align}
+ \Psi_{u\lambda,Q_0}(z)-\Psi_{u\lambda,Q_u}(z)
+   &= u^2\lambda\int_{\R}\frac{v^{j-1}}{(z+v^q)^2}\,\dd v+O(u^3)
+       \notag\\
+   &= u^2\lambda I_{q,j}z^{-2+j/q}+O(u^3),
+      \label{eq:elementary-power}
+\end{align}
+where $I_{q,j}>0$ is the same integral at $z=1$. The second equality
+uses $v=z^{1/q}w$. We take $\lambda=1/I_{q,j}$.
+
+From now on we use families of words of fixed length whose maps extend
+jointly analytically in $u,z$ near $\{0\}\times(0,\infty)$, with value
+the identity at $u=0$. The expansions are understood locally on compact
+intervals of positive inputs. Say that a pair $(U,V)$ represents a function $g$ at order $p$ if
+$U-V=u^p g+O(u^{p+1})$. Concatenating corresponding words of pairs at the same
+order adds the represented functions. To multiply by a scalar
+$\alpha\ne0$, replace $u$ by $|\alpha|^{1/p}u$ throughout the pair
+and interchange its members if $\alpha<0$. Identical words represent
+zero. In particular, changing a sign never requires running an
+elementary motion backwards.
+
+\subsection{Lie brackets without inverse maps}
+For functions on the positive half-line write $[f,g]=fg'-gf'$,
+the coefficient of the Lie bracket of $f\partial_z$ and $g\partial_z$.
+The usual construction by a commutator of flows uses inverse maps.
+Here we cancel the lower orders by rearranging two lists of forward maps.
+
+\begin{lemma}\label{lem:word-bracket}
+Suppose $(U,V)$ represents $f$ at order $p$ and $(A,B)$ represents
+$g$ at order $s$, where $p\ge s\ge1$. There is a pair representing
+$[f,g]$ at order $p+s$ in which each word has length at most
+\[
+   2^{s+1}\bigl(\max\{|U|,|V|\}+\max\{|A|,|B|\}\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Use the same symbol for a word and for its substitution operator
+$W\varphi=\varphi\circ W$. In a product $UV$ the map $U$ is applied
+first, since $(UV)\varphi=\varphi\circ V\circ U$. In the algebra of
+Taylor series of these operators the two differences have leading
+terms $u^pf\partial_z$ and $u^s g\partial_z$. This follows by Taylor
+expansion on a smooth test function. Only orders through $p+s$ are
+needed.
+
+Use the Prouhet--Thue--Morse recursion \cite{allouche} on the two
+blocks $P_0=UB$, $H_0=VB$. Thus
+\[
+    P_{i+1}=P_iH_i,\qquad H_{i+1}=H_iP_i.
+\]
+The new operator difference is the commutator of $P_i-H_i$ with
+$H_i-\mathrm{Id}$. The latter is $O(u)$, so the recursion gains at
+least one order at each step. Write $P_{s+1}=UBX$ and $H_{s+1}=VBY$.
+Since
+\[
+   (U-V)BX+VB(X-Y)=P_{s+1}-H_{s+1}=O(u^{p+s+1}),
+\]
+and $VB=\mathrm{Id}+O(u)$, we have $X-Y=-u^p f\partial_z+O(u^{p+1})$.
+
+Replace the displayed occurrence of $B$ in each prefix by $A$,
+leaving the suffixes $X,Y$ unchanged. The exact operator identity
+\[
+ UAX-VAY=P_{s+1}-H_{s+1}+(U-V)(A-B)X+V(A-B)(X-Y)
+\]
+shows that the coefficient at order $p+s$ is
+$f\partial_z\,g\partial_z-g\partial_z\,f\partial_z$. Applied to the
+coordinate $z$, this gives $fg'-gf'$. Each word consists of
+$2^{s+1}$ blocks containing one of $U,V$ followed by one of $A,B$,
+which gives the length bound.
+\end{proof}
+
+\subsection{Representing a formula}
+\begin{proof}[Proof of Lemma~\ref{lem:words}]
+Put $D(e)=z^{1+e}$. Equation~\eqref{eq:elementary-power} represents
+$D(-3+j/q)$ at order two with one map in each word. The identity
+\[
+       [D(e),D(f)]=(f-e)D(e+f)
+\]
+allows us to add exponents as long as the two indices differ. We
+first write the leaf exponents, after a common rescaling and
+translation, as sums of indices of the form $-3+j/q$.
+
+Set $K=2h!$, $B=2^{\lceil n/h\rceil}$ and
+\[
+   p_i=K(B+i)+1\quad(1\le i\le h),\qquad M_0=\prod_{i=1}^h p_i>2^n .
+\]
+The $p_i$ are odd and pairwise coprime. A common prime divisor of
+$p_i,p_{i'}$ for $i\ne i'$ would divide $K(i-i')$ and hence $K$,
+since every prime divisor of $|i-i'|$ divides $h!$. This contradicts
+$p_i\equiv1\bmod K$. Given $0\le a<2^n$, choose $0\le a_i<p_i$
+with $a_i(M_0/p_i)\equiv a\bmod p_i$. The Chinese remainder theorem
+gives
+\[
+        \sum_{i=1}^h \frac{a_i}{p_i}=\frac a{M_0}+H,\qquad
+        H\in\{0,\ldots,h-1\}.
+\]
+
+We need three translates of each exponent, indexed by
+$\nu\in\{-1,0,1\}$. Start with the $h$ fractions
+$(2a_i+1)/(2p_i)$ and add $h+2$ pairs of equal fractions.
+Use $3/4$ in $h+1-H+\nu$ pairs and $1/4$ in the others.
+Changing a pair from $1/4$ to $3/4$ adds one to the sum.
+Subtracting three from each of the resulting $L=3h+4$ fractions
+therefore gives indices with sum
+\[
+     \beta+\nu+\frac a{M_0},\qquad
+     \beta=-3L+\sum_{i=1}^h\frac{1}{2p_i}+\frac{h+2}{2}+h+1.
+\]
+Bracket first an index with denominator $2p_i$ and one with
+denominator four. Their fractions differ because $p_i$ is odd.
+Then bracket the result with each remaining index in turn.
+Every single index lies in $(-3,-2)$ and every sum of at least
+two is less than $-4$. Thus each scalar bracket coefficient is
+nonzero and can be removed by rescaling. Lemma~\ref{lem:word-bracket}
+with $s=2$ increases the maximum length at each step by at most a
+factor of $16$. This represents $D(\beta+\nu+a/M_0)$ at order $2L$
+with length at most $16^L$.
+
+For multiplication, replace each $r_i$-fold product in the formula
+by a balanced tree of binary products. The number of binary product
+levels on each path is $\log_2 R$. After $j$ such levels, put $b=2^j$.
+For each partial expression $G$ we represent all three functions
+\[
+          z^{1+b\beta+\nu}G(z^{1/M_0}),\qquad \nu=-1,0,1,
+\]
+at order $2bL$. We have just done this for the leaves, including their
+coefficients by scalar multiplication. If $U,V$ are the unshifted
+functions for two children, then
+\begin{equation}\label{eq:word-product}
+ [z^i U,z^k V]-[z^k U,z^i V]=2(k-i)z^{i+k-1}UV.
+\end{equation}
+Each desired shift $\nu$ equals $i+k$ for two distinct shifts
+$i,k\in\{-1,0,1\}$. Thus \eqref{eq:word-product} represents the
+product with that shift and doubles the order. Weighted sums preserve
+the order because the children have the same number of product levels.
+
+The two brackets together multiply the larger length by at most
+$2^{2bL+3}$. Summing the logarithms over $b=2^j$, $0\le j<\log_2 R$,
+gives $O(RL)$. The sums cost a further factor $S$. All profile
+degrees stay below or equal to $2K(B+h)+2$. This proves \eqref{eq:word-bounds}.
+
+At the root use shift zero. The difference of the two words
+divided by $u^{2RL}$ converges in $C^1$ on compact positive intervals
+to $z^{1+R\beta}F(z^{1/M_0})$. The positive prefactor and the
+diffeomorphism $z\mapsto z^{1/M_0}$ preserve simple zeros. As in
+Section~\ref{sec:planar}, each persists for sufficiently small
+$u>0$. Fix one such $u$.
+\end{proof}
+
+\section{Realization by a Li\'enard system}\label{sec:classical}
+
+\begin{lemma}\label{lem:realization}
+Let $J\ge1$ and $m\ge2$ be integers. Suppose $A_+,A_-$ are words
+of length at most $J$ with profile degrees at most $m$ and
+$A_+-A_-$ has $N$ distinct simple positive zeros. For every odd integer
+\begin{equation}\label{eq:classical-degree}
+                 D\ge 4(m+3)J+11
+\end{equation}
+there is a real monic polynomial $f$ of degree $D$ with
+$f(0)=f'(0)=0$ for which \eqref{eq:model} has at least $N$ nested
+hyperbolic limit cycles.
+\end{lemma}
+
+Fix the two words and choose $0<a<b$ so that the $N$ designated
+zeros are interior to $[a,b]$. All limits in the realization are
+taken with the words, this interval, and $D$ fixed. We work first
+with the system
+\begin{equation}\label{eq:scaled-lienard}
+              \dot x=y-F(x),\qquad \dot y=-kx,
+\end{equation}
+where $k$ tends to $+\infty$. The two branches of an excursion
+respond very differently to a change in the ordinate at the
+turning point. The upper axis crossing will approximate a word.
+The lower crossing will vary over an exponentially short interval.
+We use two coefficients of $F$ to make the lower intervals agree
+exactly, then compare upper crossings at the same lower crossing.
+
+\subsection{Excursions and a criterion for closure}\label{sec:excursions}
+Use the scales
+\begin{equation}\label{eq:excursion-scales}
+   M=k^{m+1},\qquad \mu=\frac{k}{M^2},\qquad
+   \kappa=\frac{M}{k}=\frac{1}{M\mu}.
+\end{equation}
+Write $t=x^2/2$ and $w=y/M$. Here $t$ measures position. For related descriptions of half-orbits
+and differentiation with respect to the turning point, see
+\cite[\S2]{quintic} and \cite[\S2, Lemma~2]{feng}.
+On side $\sigma=\pm1$ define
+\[
+    F_\sigma(t)=F(\sigma\sqrt{2t}),\qquad P_\sigma(t)=F_\sigma(t)/M.
+\]
+Away from the axis and turning points, division of $\dot w$ by
+$\dot t=x(y-F(x))$ gives $\dd w/\dd t=-\mu/(w-P_\sigma(t))$.
+
+We record the assumptions for the excursion estimates so that they
+can be used with more than one choice of polynomial. Let $F=F_{k,e}$
+have bounded degree and coefficients continuous in a parameter $e$
+in a fixed compact set. Write $P=P_{\sigma,k,e}$ when the indices
+are understood. For some $\delta>0$, $0<t_*<1$, and $c>0$, assume
+\begin{equation}\label{eq:profile-hyp}
+  \begin{gathered}
+     P_{\sigma,k,e}\longrightarrow p_{\sigma,e}
+                         \quad\text{in }C^2[0,1+\delta],\\
+     P_{\sigma,k,e}(1)=0,\qquad
+     P_{\sigma,k,e}'\ge c\quad\text{on }[t_*,1+\delta],\\
+     p_{\sigma,e}(0)-\min_{[0,1]}p_{\sigma,e}\ge c .
+  \end{gathered}
+\end{equation}
+The convergence is uniform in $e$ and $\sigma$, and the inequalities
+are required for all sufficiently large $k$. In particular, the
+profiles have bounded $C^2$ norms uniformly in these parameters.
+
+Label a turning point by its unscaled ordinate $s\in[a,b]$.
+There is a unique $T=T_\sigma(s)$ in $[t_*,1+\delta]$ with
+$P(T)=s/M$, and
+\[
+       T=1+O(M^{-1}),\qquad T_\sigma'(s)=\frac{1}{MP'(T)}.
+\]
+The two graphs $w=U(t,T)$ and $w=L(t,T)$ meet at $P(T)$ and satisfy
+\begin{equation}\label{eq:graphs}
+   U_t=-\frac{\mu}{U-P},\qquad L_t=\frac{\mu}{P-L},\qquad
+   L<P<U\quad(0\le t<T).
+\end{equation}
+Indeed, near the turning point solve the regular inverse equation
+$\dd t/\dd w=(P(t)-w)/\mu$ with $t(P(T))=T$. At $w=P(T)$ the
+first derivative vanishes and the second is $-1/\mu$. Factoring
+the double zero of $T-t(w)$ and taking a signed square root gives
+two analytic inverse branches with expansions
+\begin{equation}\label{eq:turn-expansion}
+  \begin{aligned}
+     U(t,T)&=P(T)+\sqrt{2\mu(T-t)}+O(T-t),\\
+     L(t,T)&=P(T)-\sqrt{2\mu(T-t)}+O(T-t).
+  \end{aligned}
+\end{equation}
+For fixed $k$, they are analytic in $\sqrt{T-t}$, $T$ and the
+polynomial coefficients near the turning point.
+
+As inward distance $T-t$ increases, either positive gap $r=U-P$
+or $r=P-L$ satisfies $\dd r/\dd(T-t)=\mu/r\pm P'$. The derivative
+is positive for sufficiently small $r$ and bounded for $r$ bounded
+away from zero. Thus both graphs extend to the axis with positive
+gaps. The travel time is finite by \eqref{eq:turn-expansion} near the
+turn and by $\dot x\ne0$ near the axis. The crossings are transverse.
+Their dependence on $T$ and the coefficients is analytic for each
+fixed $k$, using $x$ as independent variable near the axis.
+Figure~\ref{fig:excursion} illustrates the two branches.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.95\linewidth]{excursion}
+  \caption{Numerical solutions of \eqref{eq:graphs} for $T=1$, $\mu=10^{-3}$
+  and $P(t)=(t-1)(t-1/6)^2$ (dashed). On $[d,1]$, where $d=13/18$
+  minimizes $P$, the lower branch nearly coincides with $P$.}
+  \label{fig:excursion}
+\end{figure}
+
+Use unscaled ordinates at the upper crossing and normalized ordinates
+at the lower one. Write
+\[
+   B_\sigma(s)=M U(0,T_\sigma(s)),\qquad
+   \ell_\sigma(s)=L(0,T_\sigma(s)).
+\]
+We have $B_\sigma'>0$ and $\ell_\sigma'<0$. In fact, differentiating
+either graph in $T$ at fixed $P$ gives
+$\partial_t W_T=\mu W_T/(W-P)^2$ for $W=U,L$.
+By \eqref{eq:turn-expansion}, $U_T>0$ and $L_T<0$ near $T$.
+The variational equation preserves these signs up to $t=0$.
+
+Integrating \eqref{eq:graphs} inwards on the upper branch follows
+the flow on the left and reverses it on the right. In forward time,
+$\dot y=-kx$ is negative for $x>0$ and positive for $x<0$.
+The right excursion runs from $B_+(s)$ to
+$M\ell_+(s)$, and the left excursion with label $s'$ runs from
+$M\ell_-(s')$ to $B_-(s')$. Thus the labels need not agree to give
+a closed orbit. The two pairs of axis ordinates must agree.
+
+\begin{lemma}\label{lem:closure}
+Suppose that, for all sufficiently large $k$, the parameters have
+been chosen so that
+\begin{equation}\label{eq:lower-matches}
+   \ell_+(a)=\ell_-(a),\qquad \ell_+(b)=\ell_-(b).
+\end{equation}
+Set $\phi_k=\ell_-^{-1}\circ\ell_+$. If $\phi_k\to\mathrm{Id}$ and
+$B_\sigma\to A_\sigma$ in $C^1$ locally in $(a,b)$, then
+\eqref{eq:scaled-lienard} has at least $N$ nested hyperbolic limit
+cycles for all sufficiently large $k$.
+\end{lemma}
+
+\begin{proof}
+By strict monotonicity and \eqref{eq:lower-matches}, the two lower
+maps have exactly the same range. Hence $\phi_k$ is an analytic
+increasing bijection of $[a,b]$ onto itself. For every $s$ the left
+excursion with label $\phi_k(s)$ starts at the lower endpoint of
+the right excursion with label $s$. The orbit closes precisely when
+\begin{equation}\label{eq:closure}
+        \Delta_k(s)=B_+(s)-B_-(\phi_k(s))=0.
+\end{equation}
+The difference tends to $A_+-A_-$ in $C^1$ on compact subintervals
+of $(a,b)$. Around each designated simple zero take a closed interval
+where the derivative of the limit is bounded away from zero and the
+endpoint signs are opposite. Choose the intervals pairwise disjoint.
+Each contains a simple zero of $\Delta_k$ for all sufficiently large $k$.
+
+Neither excursion meets the axis between its endpoints. The first
+return to the part of the axis above the equilibrium $(0,F(0))$ is
+therefore, locally at each of these orbits,
+\begin{equation}\label{eq:return}
+                   \Pi=B_-\circ\phi_k\circ B_+^{-1}.
+\end{equation}
+At a simple zero $s$ of $\Delta_k$ its multiplier is
+\[
+ \Pi'(B_+(s))=\frac{B_-'(\phi_k(s))\phi_k'(s)}{B_+'(s)}
+             =1-\frac{\Delta_k'(s)}{B_+'(s)} .
+\]
+The first expression is positive since $B_\pm'>0$ and
+$\phi_k'(s)=\ell_+'(s)/\ell_-'(\phi_k(s))>0$. The second differs
+from one. Thus either the local return or its inverse contracts
+a small closed section interval into itself. Every trajectory
+meeting its interior accumulates at the fixed point in the
+corresponding time direction. No other periodic orbit can do
+so, since its image is compact and disjoint from this orbit.
+By transversality, the saturation of the open interval by the
+local flow gives an open neighborhood of the orbit. This proves
+isolation. The right excursion conjugates this return to the
+one below the equilibrium.
+
+The upper crossings are distinct, and uniqueness of trajectories
+makes the closed curves disjoint. Each is simple and crosses the
+axis transversely just twice, once on either side of the equilibrium.
+The segment between its crossings lies in its interior. Since each
+interior contains the equilibrium, the curves are nested.
+\end{proof}
+
+\subsection{A polynomial with prescribed local profiles}\label{sec:profiles}
+For the construction in Lemma~\ref{lem:realization}, let $E=m+3$
+and choose $0<t_1<\cdots<t_J<1$ near zero. Set
+\[
+    H(t)=\prod_{i=1}^J(t-t_i)^{2E},\qquad P_0(t)=(t-1)H(t).
+\]
+The zeros $t_i$ will allow independent local motions on the upper
+branches. We also want $P_0$ to have a unique global minimum at
+some $d\in(t_J,1)$ on $[0,1]$, with $P_0''>0$ on $[d,1]$.
+Indeed, on $(t_J,1)$ the logarithmic derivative $H'/H$ is positive
+and strictly decreasing from $+\infty$. Thus $(1-t)H'/H=1$ has a
+unique solution $d$. For $d\le t\le1$, the inequality
+$H''/H\le(H'/H)^2$ gives
+\[
+       P_0''=2H'-(1-t)H''\ge H'>0.
+\]
+As all $t_i$ tend to zero, $\sup_{[0,t_J]}|P_0|$ tends to zero while
+$P_0(1/2)$ has a strictly negative limit. This ensures the required
+global minimum when the $t_i$ are sufficiently close to zero.
+
+On each side, assign its successive maps to $t_J,\ldots,t_1$, in
+the order in which the upper graph meets them going inwards. Some
+positions may be unused. Put
+\[
+   \mathcal B=\{\pm\sqrt{2t_i}\mid 1\le i\le J\},\qquad t_\beta=\beta^2/2 .
+\]
+For $\beta\in\mathcal B$ use the polynomial weight
+\[
+  w_\beta(x)=\frac{x^4(t-1)^2}{\beta^4(t_\beta-1)^2}
+    \prod_{\substack{\gamma\in\mathcal B\\ \gamma\ne\beta}}
+       \left(\frac{x-\gamma}{\beta-\gamma}\right)^{2E},
+       \qquad t=x^2/2 .
+\]
+It is nonnegative, equals one at $\beta$, and vanishes to order
+$2E$ at every other signed location. If $\Psi_{c_\beta,Q_\beta}$
+is assigned to $\beta$, put
+$V_{\beta,k}(t)=Q_\beta(k(t_\beta-t)/c_\beta)$. At an unused
+location set $V_{\beta,k}=k^2$.
+
+For $e=(e_1,e_2)$ in a small closed ball about zero define
+\begin{equation}\label{eq:field}
+\begin{aligned}
+   F(x)={}& M P_0(t)\bigl(1+x^5(e_1+e_2(t-d))\bigr)\\
+          &-\sum_{\beta\in\mathcal B}w_\beta(x)V_{\beta,k}(t)
+                +k^{-1}(t-1)x^{D-2}.
+\end{aligned}
+\end{equation}
+The first term has degree at most $4EJ+9$. Each weighted polynomial
+has degree at most $8+2E(2J-1)+2m=4EJ+2$. By
+\eqref{eq:classical-degree}, $F$ has exact degree $D$ and leading
+coefficient $1/(2k)$. Also $F'(0)=0$.
+
+The sum has coefficients $O(k^m)$, and all odd powers of $x$
+in $F$ have degree at least five. After substituting
+$x=\sigma\sqrt{2t}$ and dividing by $M$, we obtain convergence
+in $C^2[0,1+\delta]$, uniformly in the parameter ball, to
+\begin{equation}\label{eq:profile-limit}
+   p_{\sigma,e}(t)=P_0(t)\bigl(1+\sigma(2t)^{5/2}(e_1+e_2(t-d))\bigr).
+\end{equation}
+Both finite profiles vanish at $1$. Choose $\delta$ and the ball
+small enough that the factor multiplying $P_0$ stays in $[1/2,3/2]$.
+Strict convexity near $d$ and the strict gap in values outside a
+neighborhood of $d$ give unique nondegenerate minima near $d$
+for the limiting and finite profiles. Each profile increases from
+its minimum up to $1+\delta$ by convexity near $d$ and the strictly
+positive slope of $P_0$ farther to the right. In particular,
+\eqref{eq:profile-hyp} holds with some fixed $t_*\in(d,1)$.
+
+\subsection{The upper crossing}\label{sec:upper}
+In unscaled coordinates $z=M U(t,T_\sigma(s))$ the upper graph
+starts at $z=s$ and increases going inwards. For fixed $z$ the
+inward velocity and its state derivative are
+\begin{equation}\label{eq:upper-speed}
+          \frac{k}{z-F_\sigma(t)},\qquad
+          -\frac{k}{(z-F_\sigma(t))^2}.
+\end{equation}
+The following conditions confine the appreciable changes in $z$
+to intervals of width of order $k^{-1}$.
+
+\begin{lemma}\label{lem:upper}
+Assume \eqref{eq:profile-hyp}. On each side choose finitely many
+distinct points of $(0,t_*)$ and assign to them the maps of
+$A_\sigma$ in order of decreasing $t$. Outside fixed disjoint
+neighborhoods of these points in $[0,t_*]$, suppose
+$F_\sigma\le -c_1 k^2$ for some $c_1>0$. In the neighborhood
+of a point $t_i$ carrying $\Psi_{c_i,Q_i}$, set
+$v=k(t_i-t)/c_i$ and suppose
+\begin{equation}\label{eq:local-profile}
+  \begin{aligned}
+   F_\sigma(t_i-c_i v/k)&\longrightarrow -Q_i(v)
+                             &&\text{locally uniformly in }v,\\
+   F_\sigma(t_i-c_i v/k)&\le -c_2 |v|^{\deg Q_i}
+                             &&\text{for }|v|\ge C ,
+  \end{aligned}
+\end{equation}
+where $c_2,C>0$. If the bounds and convergence are uniform in
+$e$, then $B_\sigma\to A_\sigma$ in $C^1[a,b]$ uniformly in $e$.
+\end{lemma}
+
+\begin{proof}
+First follow the graph inwards from $T$ to $t_*$. Put $r=U-P$.
+By \eqref{eq:graphs}, $r_t=-P'-\mu/r$. Integrating this equation
+and the equation for $r^2$, and using $P'\ge c$, gives
+\[
+       r(t,T)\ge\max\{c(T-t),\sqrt{2\mu(T-t)}\}.
+\]
+In the integral of $M\mu/r$, use the square-root bound when
+$T-t\le\mu$ and the linear bound elsewhere. We obtain
+\[
+      0\le z(t_*,s)-s\le C' M\mu(1+|\log\mu|)=o(1).
+\]
+
+To control the derivative in $s$, put $A=U_T$. We have
+$A_t=\mu A/r^2$ and $rA\to\mu$ at the turn by
+\eqref{eq:turn-expansion}. The equations for $r,A$ give
+\[
+   \frac{\dd}{\dd t}\log\frac{rA}{P'r+\mu}
+                 =-\frac{P''r}{P'r+\mu}.
+\]
+The logarithm tends to zero at $T$. Its value at $t_*$ is therefore
+the integral of $P''r/(P'r+\mu)$ from $t_*$ to $T$. The integrand
+differs from $P''/P'$ by at most $C'\mu/(\mu+T-t)$ in absolute
+value, by the linear bound on $r$. Thus the integral equals
+$\log(P'(T)/P'(t_*))+o(1)$. Since $r(t_*,T)$ is bounded away
+from zero, $\partial_s z(t_*,s)=A(t_*,T)/P'(T)\to1$.
+Both estimates are uniform in $s,\sigma,e$.
+
+Along the remainder of the graph we have $z\ge a$. Outside the
+chosen neighborhoods the integrals of the absolute values in
+\eqref{eq:upper-speed} tend to zero. Transfers across those intervals
+therefore converge to the identity in $C^1$, since the logarithm
+of the derivative with respect to the incoming value is the integral
+of the state derivative of the velocity in the direction of traversal.
+
+Inside a neighborhood the variable $v$ increases and the velocity is
+\[
+       g_k(v,z)=\frac{c_i}{z-F_\sigma(t_i-c_i v/k)}.
+\]
+It converges on compact sets to $c_i/(z+Q_i(v))$, as do its first
+two $z$-derivatives to the corresponding derivatives. For large
+$k$ the denominator is at least $a/2$ on bounded $v$-intervals
+and at least $a+c_2|v|^{\deg Q_i}$ on the tails. Thus $g_k$,
+$\partial_z g_k$ and $\partial_z^2 g_k$ have integrable majorants
+independent of $k,e$ for $z\ge a$. The endpoints of the passage
+in $v$ tend to $-\infty$ and $+\infty$.
+
+Here is why the transfer through the entire neighborhood converges
+in $C^1$. Cut the passage at $v=\pm K$. On the tails, integrals
+of the majorants bound the changes in state and in the logarithm
+of the transfer derivative. The middle transfer is $1$-Lipschitz
+because $\partial_z g_k\le0$. The logarithm of its derivative,
+given by the integral of $\partial_z g_k$ along the solution, is
+Lipschitz in the incoming value with a constant independent of $K$.
+Indeed the difference of two solutions never exceeds their initial
+separation, and the majorant for $\partial_z^2 g_k$ is integrable.
+Thus omitting the first tail has uniformly small effects on both the
+output and the derivative as $K$ increases. These estimates also hold
+for the limiting velocity. For each fixed $K$, continuous dependence
+of the solutions and their variational equations gives $C^1$
+convergence on the middle interval. Taking $K$ arbitrarily large
+proves convergence to \eqref{eq:elementary} on compact intervals
+of incoming values in $[a,\infty)$.
+
+The velocity bounds keep all intermediate values in a fixed compact
+interval. Composing the finitely many transfers with the map
+$s\mapsto z(t_*,s)$ proves the lemma.
+\end{proof}
+
+We verify these conditions for \eqref{eq:field}. Off small
+neighborhoods of all the $t_i$ in $[0,t_*]$, the limiting profiles
+in \eqref{eq:profile-limit} are uniformly negative. Thus
+$F_\sigma\le -c_3M$ there for some $c_3>0$. Near
+$\beta=\sigma\sqrt{2t_i}$, choose the neighborhood so that
+$w_\beta$ is bounded below by a positive constant. The first
+term of \eqref{eq:field} is nonpositive there, every weighted
+polynomial enters with a minus sign and is nonnegative, and the
+last term is $O(k^{-1})$. At an unused location this gives
+$F_\sigma\le -c_4 k^2$ for some $c_4>0$.
+
+At an assigned location, on bounded intervals of
+$v=k(t_i-t)/c_\beta$, the first term is $O(k^{m+1-2E})$
+and the other weighted polynomials are $O(k^{m-2E})$ by their
+zeros of order $2E$. The designated weight tends to one. For
+large $|v|$ the lower bound on that weight and the polynomial
+growth of $Q_\beta$ give the second bound of
+\eqref{eq:local-profile}. All estimates are uniform on the
+parameter ball. Hence $B_\sigma\to A_\sigma$ in $C^1[a,b]$
+regardless of the choice of $e$ in that ball.
+
+\subsection{Sensitivity of the lower crossing}\label{sec:lower}
+For a limiting profile $p=p_{\sigma,e}$ let
+\[
+   \underline p(t)=\min_{t\le v\le1}p(v),\qquad
+   m_{\sigma,e}=\underline p(0),\qquad
+   S_{\sigma,e}=\int_0^1 p'\,\dd\underline p .
+\]
+The running minimum $\underline p$ is Lipschitz and nondecreasing.
+Where it is strictly below $p$ it is locally constant, and at
+interior points of equality where it is differentiable its
+derivative equals $p'$. Thus
+$S_{\sigma,e}=\int_0^1(\underline p')^2\,\dd t$.
+In particular, $S_{\sigma,e}\ge c^2(1-t_*)>0$ by
+\eqref{eq:profile-hyp}. The lower interval will have limiting
+position $m_{\sigma,e}$ and exponentially small length governed
+by $S_{\sigma,e}$.
+
+There is a connection with the slow divergence integral in
+\cite[\S2.1, Eq.~(7)]{dpr} and \cite{dr,dmh}.
+For the use of canard cycles in general lower bounds see \cite{alvarez}. Where $\underline p=p$
+and $p(t)=G(x)$ with $x=\sigma\sqrt{2t}$, one has
+\[
+                  (p'(t))^2\,\dd t=G'(x)^2\,\frac{\dd x}{x}.
+\]
+This is the density used on the two outer arcs in \cite{dpr} at
+zero offset. Here we will use the limiting integral to tune the
+lengths of the two intervals. To control the return at finite $k$
+we need an additional estimate on a different scale, the last
+assertion of the next lemma.
+
+\begin{lemma}\label{lem:lower}
+Under \eqref{eq:profile-hyp}, uniformly in $e$ and $\sigma$,
+\begin{equation}\label{eq:two-limits}
+  \ell_\sigma(b)\longrightarrow m_{\sigma,e},\qquad
+  -\mu\log\bigl(\ell_\sigma(a)-\ell_\sigma(b)\bigr)
+                \longrightarrow S_{\sigma,e}.
+\end{equation}
+Moreover, writing $D_\sigma(s)=-\ell_\sigma'(s)>0$ and
+$T=T_\sigma(s)$, we have
+\begin{equation}\label{eq:compression-derivative}
+  \frac{1}{\kappa}\frac{\dd}{\dd s}\log D_\sigma(s)
+                       =-P'(T)+O(\mu)
+\end{equation}
+uniformly also in $s\in[a,b]$.
+\end{lemma}
+
+\begin{proof}
+Let $r=P-L$ and $m_T(t)=\min_{t\le v\le T}P(v)$. Then
+\begin{equation}\label{eq:running}
+         0\le m_T(t)-L(t,T)\le\sqrt{2\mu(T-t)}.
+\end{equation}
+The first inequality follows since $L$ increases and lies below
+$P$. For fixed $t$, the derivative in $v$ of the squared positive
+part $\bigl(m_T(t)-L(v,T)\bigr)_+^2$ is at least $-2\mu$ by
+\eqref{eq:graphs}. This expression vanishes at $v=T$, proving
+the upper bound. Since $T\ge1$ and $P$ increases past $1$,
+$m_T$ on $[0,1]$ converges uniformly to $\underline p$.
+This proves the first limit of \eqref{eq:two-limits} and bounds
+$r(0,T)$ above and away from zero.
+
+All differentiation in $T$ keeps $P$ fixed. The equations
+$\partial_t L_T=\mu L_T/r^2$ and $\partial_t(r L_T)=P'L_T$
+hold on $[0,T)$. By \eqref{eq:turn-expansion}, $r L_T\to-\mu$
+as $t\uparrow T$. Integration using $\dd L=\mu\,\dd t/r$ gives
+the exact formula
+\begin{equation}\label{eq:peak-variation}
+  -L_T(t,T)=\frac{\mu}{r(t,T)}
+        \exp\left(-\frac{1}{\mu}\int_t^T P'(v)\,\dd L(v,T)\right).
+\end{equation}
+In particular, writing $I(T)=\int_0^T P'\,\dd L$, we obtain
+\begin{equation}\label{eq:compression}
+       D_\sigma(s)=\frac{\mu}{M P'(T)r(0,T)}\exp\bigl(-I(T)/\mu\bigr).
+\end{equation}
+
+Integration by parts yields
+\begin{equation}\label{eq:action-parts}
+   I(T)=P'(T)P(T)-P'(0)L(0,T)-\int_0^T P''(t)L(t,T)\,\dd t .
+\end{equation}
+Replacing $L$ by $m_T$ on the right costs $O(\sqrt\mu)$ by
+\eqref{eq:running}. With $T\to1$ and the uniform $C^2$ convergence
+of the profiles, the result tends to
+$\int_0^1 p'\,\dd\underline p=S_{\sigma,e}$. This convergence is
+uniform in $\sigma,e,s$ and requires no uniqueness of the minimum
+of $p$. In \eqref{eq:compression} the prefactor is bounded between
+positive constant multiples of $\mu/M$. Integrate over $[a,b]$ to
+obtain the length $\ell_\sigma(a)-\ell_\sigma(b)$, bounding the
+exponential by the extremes of $I(T_\sigma(s))$ over this interval.
+Since $\mu\log(\mu/M)\to0$, this gives the second limit of
+\eqref{eq:two-limits}.
+
+For \eqref{eq:compression-derivative} we also need the derivative
+of $I$. From $P'\ge c$ on $[t_*,T]$ and \eqref{eq:peak-variation},
+\[
+  \int_{t_*}^T |L_T|\,\dd t
+    \le \int_{t_*}^T
+          \exp\bigl(-c(P(T)-L)/\mu\bigr)\,\dd L\le\mu/c.
+\]
+The variational equation makes $|L_T|$ increasing in $t$.
+Its average on $[t_*,T]$ therefore bounds it on $[0,t_*]$,
+and $T-t_*\ge1-t_*>0$. It follows that
+\[
+        |L_T(0,T)|+\int_0^T |L_T|\,\dd t=O(\mu).
+\]
+Differentiation of \eqref{eq:action-parts} gives
+\begin{equation}\label{eq:action-derivative}
+ \begin{aligned}
+  I'(T)&=P'(T)^2-P'(0)L_T(0,T)-\int_0^T P''(t)L_T(t,T)\,\dd t\\
+       &=P'(T)^2+O(\mu).
+ \end{aligned}
+\end{equation}
+For the differentiation, one can first truncate the integral at
+$T-\eps$. For fixed $k$ the expansion \eqref{eq:turn-expansion}
+gives $L_T=O((T-t)^{-1/2})$ locally uniformly in $T$, so the
+differentiated integrals and the boundary terms converge as
+$\eps\downarrow0$. The uniform error in
+\eqref{eq:action-derivative} then follows from the integral bound
+just proved.
+
+Finally differentiate the logarithm of \eqref{eq:compression}
+in $s$. After division by $\kappa$, the exponential contributes
+$-I'(T)/P'(T)$ because $T_\sigma'=1/(MP'(T))$ and
+$M\mu\kappa=1$. The logarithm of the prefactor contributes
+$O(\mu)$ by the bounds on $P''$, $P'(T)$, $r(0,T)$ and
+$L_T(0,T)$. This proves \eqref{eq:compression-derivative}.
+\end{proof}
+
+\subsection{Comparison at a common lower crossing}\label{sec:relabel}
+The lower ordinates may agree to within $o(1)$ even if their
+ranges are disjoint. This is why we impose the exact endpoint
+conditions \eqref{eq:lower-matches}. Even once the ranges
+agree, we must still control the change of label
+$\phi_k=\ell_-^{-1}\circ\ell_+$ on an interval of labels of
+fixed length. For this we use the rate of variation of $D_\sigma$
+on the scale $\kappa^{-1}$.
+
+\begin{lemma}\label{lem:relabel}
+Assume \eqref{eq:profile-hyp}. Suppose that for a choice $e=e(k)$
+the matches \eqref{eq:lower-matches} hold and that
+$p_{\sigma,e(k)}'(1)\to c_*>0$ for both signs. Then
+$\phi_k\to\mathrm{Id}$ uniformly on $[a,b]$ and $\phi_k'\to1$
+locally uniformly on $[a,b)$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:compression-derivative},
+$(\log D_\sigma)'/\kappa\to-c_*$ uniformly on $[a,b]$.
+For $0<\xi<c_*$, all sufficiently large $k$ and $0\le h\le b-s$,
+\[
+   e^{-\kappa(c_*+\xi)h}
+       \le \frac{D_\sigma(s+h)}{D_\sigma(s)}
+       \le e^{-\kappa(c_*-\xi)h}.
+\]
+Integrate in $h$ and multiply by $\kappa$. On $[a,b-\delta']$ for
+any fixed $\delta'>0$ the lower and upper bounds tend uniformly
+to $1/(c_*+\xi)$ and $1/(c_*-\xi)$. Letting $\xi\downarrow0$ gives
+\begin{equation}\label{eq:tail-ratio}
+   \frac{\kappa(\ell_\sigma(s)-\ell_\sigma(b))}{D_\sigma(s)}
+                        \longrightarrow \frac{1}{c_*}
+\end{equation}
+locally uniformly on $[a,b)$. Apply \eqref{eq:tail-ratio} at $s$
+and at $a$, and integrate $(\log D_\sigma)'/\kappa$ from $a$ to $s$.
+We obtain
+\begin{equation}\label{eq:tail-log}
+   \frac{1}{\kappa}\log
+   \frac{\ell_\sigma(s)-\ell_\sigma(b)}
+        {\ell_\sigma(a)-\ell_\sigma(b)}
+                     \longrightarrow -c_*(s-a)
+\end{equation}
+with the same uniformity.
+
+The ratios inside the logarithms agree exactly at $s$ on the
+positive side and $\phi_k(s)$ on the negative side. For any
+$a<s_1<s<s_2<b$, the limiting value in \eqref{eq:tail-log}
+at $s$ lies strictly between the values at $s_1,s_2$.
+Since the ratios decrease strictly, $s_1<\phi_k(s)<s_2$
+for all large $k$. This proves pointwise convergence. The
+$\phi_k$ are increasing and fix both endpoints, so applying
+the pointwise conclusion on a finite grid gives uniform
+convergence on $[a,b]$.
+
+Implicit differentiation gives
+$\phi_k'(s)=D_+(s)/D_-(\phi_k(s))$. On compact subintervals
+of $[a,b)$, both arguments now stay bounded away from $b$.
+The numerators on the left of \eqref{eq:tail-ratio} agree
+exactly at the two arguments. The common nonzero limit in
+that equation therefore gives $\phi_k'\to1$ there.
+\end{proof}
+
+\subsection{Choosing the two coefficients}\label{sec:lower-matching}
+\begin{proof}[Proof of Lemma~\ref{lem:realization}]
+Use the polynomial \eqref{eq:field}. Write
+$\rho_\sigma=\ell_\sigma(a)-\ell_\sigma(b)$ and put
+\begin{equation}\label{eq:matching-map}
+    H_k(e)=\bigl(\ell_+(b)-\ell_-(b),\, -\mu\log(\rho_+/\rho_-)\bigr).
+\end{equation}
+For each fixed $k$ this map is continuous in $e$. Its first component vanishes
+exactly when the two lower intervals have the same left endpoint,
+and its second exactly when they have the same length.
+Lemma~\ref{lem:lower} gives uniform convergence to
+\[
+           H(e)=(m_{+,e}-m_{-,e},\, S_{+,e}-S_{-,e}).
+\]
+For the profiles \eqref{eq:profile-limit} the minimum is attained
+at a unique point $d_{\sigma,e}$ near $d$. The running minimum
+is constant up to $d_{\sigma,e}$ and then equals $p_{\sigma,e}$.
+Hence
+\[
+      S_{\sigma,e}=\int_{d_{\sigma,e}}^1 (p_{\sigma,e}')^2\,\dd t .
+\]
+Nondegeneracy of the minimum gives smooth dependence of
+$d_{\sigma,e}$ on $e$. In particular $H$ is smooth, with $H(0)=0$.
+
+On the positive side the profile variations in $e_1,e_2$ are
+$V_1=P_0(t)(2t)^{5/2}$ and $V_2=V_1(t)(t-d)$. The corresponding
+derivatives of the minimum value at $e=0$ are $V_1(d)\ne0$ and
+$V_2(d)=0$. The derivative of $S_{+,e}$ in the second direction
+at zero is
+\[
+      2\int_d^1 P_0'V_2'\,\dd t
+              =-2\int_d^1 P_0''V_2\,\dd t>0 .
+\]
+Here $P_0'(d)=V_2(1)=0$, and $P_0''>0$, $V_2<0$ on $(d,1)$.
+The negative-side variations have the opposite signs. Thus
+$H'(0)$ is invertible.
+
+Take a small closed ball about zero in the domain of the local
+inverse $H^{-1}$. The continuous maps
+\[
+                  v\longmapsto v-H_k\bigl(H^{-1}(v)\bigr)
+\]
+converge uniformly to zero on this ball. For sufficiently large
+$k$ they map it into itself, so Brouwer's theorem gives fixed
+points $v_k$, necessarily tending to zero.
+Then $e(k)=H^{-1}(v_k)\to0$ and $H_k(e(k))=0$. In particular
+the matches \eqref{eq:lower-matches} are exact. This argument
+only uses uniform convergence of $H_k$ and avoids differentiating
+exponentially small differences with respect to the coefficients.
+
+For these choices of $e(k)$ both limiting slopes at $1$ tend to
+$P_0'(1)>0$. Lemma~\ref{lem:relabel} gives the required convergence
+of $\phi_k$. The verification following Lemma~\ref{lem:upper}
+gives the convergence of $B_\sigma$. Lemma~\ref{lem:closure}
+now provides the $N$ cycles of \eqref{eq:scaled-lienard}.
+Fix a finite $k$ large enough for all of them.
+
+To restore \eqref{eq:model}, write $\theta$ for physical time and put
+\[
+  x=\lambda X,\qquad y=F(0)+\lambda\sqrt{k}\,Y,\qquad
+  \tau=\sqrt{k}\,\theta,\qquad
+  \lambda=(2k^{3/2})^{1/(D-1)}.
+\]
+In $(X,Y,\tau)$ the system is \eqref{eq:model} with
+\[
+                   f(X)=\frac{F(\lambda X)-F(0)}{\lambda\sqrt{k}}.
+\]
+It satisfies $f(0)=f'(0)=0$ and its degree-$D$ coefficient is
+$\lambda^{D-1}/(2k^{3/2})=1$. The coordinate and time changes
+preserve nesting, isolation and the return multipliers.
+\end{proof}
+
+\subsection{Exact degree and integer coefficients}\label{sec:integer}
+\begin{lemma}\label{lem:integer}
+Suppose \eqref{eq:model} with a real polynomial $f$ of degree $D$
+and $f(0)=f'(0)=0$ has $N$ nested hyperbolic limit cycles.
+For any $d>D$ the same conclusion holds with a monic polynomial
+of degree $d$ in $\Z[x]$. Its coefficients below degree $d$
+can be chosen to have the same signs and zeros as those of $f$.
+\end{lemma}
+
+\begin{proof}
+Hyperbolicity gives persistence under sufficiently small coefficient
+perturbations in degree at most $d$, by the implicit function theorem
+for the transverse first returns. The continued cycles remain
+hyperbolic and nested, as they can be kept arbitrarily close to
+the original ones. Approximate $f$ by a rational polynomial $g$
+of degree $D$, preserving signs and zero coefficients, so that
+all $N$ cycles persist. For sufficiently large multiples $L$
+of a common denominator of $g$, the polynomial
+$g(X)+L^{1-d}X^d$ still retains these cycles. The scaling
+$(X,Y)=L(u,v)$ gives \eqref{eq:model} with polynomial
+\begin{equation}\label{eq:integer}
+                    u^d+L^{-1}g(Lu).
+\end{equation}
+Every term of $g$ has degree at least two, so $L^{-1}g(Lu)$
+has integer coefficients with the required signs and zeros.
+\end{proof}
+
+To obtain the Li\'enard bound in Theorem~\ref{thm:main}, apply
+Lemma~\ref{lem:words} to the formula of Lemma~\ref{lem:formula}
+with $h=\lceil\sqrt n\rceil$. Since $R\le n^{1/4}$, both $Rh$
+and $\log m$ are $o(n/\sqrt{\log n})$. By \eqref{eq:word-bounds}
+the degree threshold in \eqref{eq:classical-degree} is at most
+$\exp(A n/\sqrt{\log n})$ for some absolute $A>0$. For a sufficiently large target
+degree $d$, the largest odd integer $D<d$ satisfies $D\ge d-2$.
+Absorbing this difference into the constant in the degree requirement
+of Section~\ref{sec:scale}, apply Lemma~\ref{lem:realization} at
+$D$ and Lemma~\ref{lem:integer} at $d$. The choice
+\eqref{eq:choice} now proves Theorem~\ref{thm:main}(2).
+
+
+\clearpage
+\appendix
+\section{A quadratic even part}\label{sec:restricted}
+
+We prove the additional assertion of Theorem~\ref{thm:main} for
+odd degrees. The polynomial \eqref{eq:field} has many even powers.
+To retain only a positive quadratic term after normalization, we
+will require
+\begin{equation}\label{eq:profile-average}
+   \frac{P_{+,k,e}(t)+P_{-,k,e}(t)}{2}=t-1,\qquad t=x^2/2 .
+\end{equation}
+Thus the limiting profiles cannot both vanish at any $t<1$.
+We place their zeros at alternating points, and use perturbations
+near the axis to match the lower crossings. The following result
+replaces Lemma~\ref{lem:realization}.
+
+\begin{proposition}\label{prop:restricted}
+Let $A_+,A_-,J,m,N$ satisfy the hypotheses of
+Lemma~\ref{lem:realization}. For some absolute constant $C$
+and every odd $D\ge C(m+J)^{76}$ the conclusion of that lemma
+holds with
+\[
+                  f(x)=\lambda x^2+G(x),\qquad
+                  \lambda>0,\qquad G\ \text{odd}.
+\]
+\end{proposition}
+
+Fix the words $A_+,A_-$ and an interval $[a,b]\subset(0,\infty)$
+containing the designated zeros of $A_+-A_-$ in its interior.
+Round $m$ up to an even integer if necessary. Set $r=m+2$,
+$L=4J+3$, and take an integer $K\ge m+J$. We first construct
+limiting profiles $p_{\sigma,e}$ for every sufficiently large $K$.
+The lower bound on $K$ will be absolute. We then fix $K$ and
+pass to the limit $k\to\infty$ in the excursion estimates of
+Section~\ref{sec:classical}.
+
+\subsection{Alternating zeros of high order}
+Let $T_L$ be the Chebyshev polynomial given by
+$T_L(\cos v)=\cos(Lv)$. Put
+\begin{align*}
+ u(t)&=\frac{t^{3K+5/2}(1-t)^K}
+             {\max_{0\le v\le1}v^{3K+5/2}(1-v)^K},\\
+ \Phi(z)&=\frac{\displaystyle\int_0^z(1-v^2)^{r/2-1}\,\dd v}
+                 {\displaystyle\int_0^1(1-v^2)^{r/2-1}\,\dd v},
+ \qquad h_0(t)=\Phi(T_L(u(t))).
+\end{align*}
+Both $T_L$ and $\Phi$ are odd polynomials. Since $u$ is $t^{5/2}$
+times a polynomial in $t$, so is $h_0$. Hence
+$\operatorname{sgn}(x)h_0(x^2/2)$ is an odd polynomial divisible
+by $x^5$, of degree at most $(8K+5)L(r-1)=O(K^3)$.
+On $[0,1]$ we have $|h_0|\le1$ and $h_0(0)=h_0(1)=0$.
+
+Call a point where $|h_0(t)|=1$ a contact. Since $\Phi$ increases
+strictly on $[-1,1]$ and fixes the endpoints, the contacts are
+precisely the solutions
+\[
+      u(t)=\cos(j\pi/L),\qquad 0\le j\le (L-1)/2,\qquad j\in\Z.
+\]
+At these points $h_0(t)=(-1)^j$. The function $u$ has a unique
+nondegenerate maximum at $(3K+5/2)/(4K+5/2)$ and is strictly
+monotone on either side. There is one contact for $j=0$ and two
+for every other $j$, giving $L$ contacts, at least $J$ of each sign.
+At each contact $1-|T_L(u(t))|$ has a zero of order two. For $j>0$
+this follows from the nondegenerate interior extrema of $T_L$, and
+for $j=0$ from $T_L'(1)=L^2$ and the maximum of $u$. Since
+$1-|\Phi(z)|$ vanishes to order $r/2$ at $z=\pm1$, the order of
+vanishing of $1-|h_0|$ is exactly $r$.
+
+We will use the interval $[0,3/5]$ for the perturbations. There
+$h_0$ and $h_0'$ are $O(K^{-A})$ for every fixed $A>0$.
+Indeed, $t^3(1-t)$ has a strictly smaller maximum on this interval
+than its value at $3/4$. Comparison with the value of the numerator
+of $u$ at $3/4$ gives exponential decay of $u,u'$ on $[0,3/5]$
+and $u'=O(K)$ on $[0,1]$. Also $T_L(0)=0$ and
+$|T_L'|\le L^2$ on $[-1,1]$, by $|\sin(Lv)|\le L|\sin v|$.
+On the same interval $|\Phi'|\le r/2$, by bounding its denominator
+below by $\int_0^1(1-v)^{r/2-1}\,\dd v=2/r$. These bounds give
+the asserted decay and $h_0'=O(K^4)$ on $[0,1]$, uniformly in
+$m,J$. In particular, all contacts lie in $(3/5,1)$ for large $K$.
+Figure~\ref{fig:contacts} shows an example.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.98\linewidth]{contacts.pdf}
+  \caption{The function $h_0$ near its seven contacts for $K=16$,
+  $m=2$ and $J=1$. The marked points with $h_0=-1$ give zeros
+  of the right profile and those with $h_0=1$ give zeros of the
+  left profile.}
+  \label{fig:contacts}
+\end{figure}
+
+\subsection{Controlling the lower crossings}
+We use two disjoint bumps. Varying their heights changes which
+profile has the lower minimum. Varying their widths changes which
+running minimum rises more steeply, and hence which value of
+$S_{\sigma,e}$ in Lemma~\ref{lem:lower} is larger.
+
+Let $\tau_+=1/20$, $\tau_-=1/10$, $\eta=K^{-12}$ and $W=1/1000$.
+For $e=(e_1,e_2)\in[0,1]^2$ put
+\begin{align*}
+   (\alpha_+,\alpha_-)&=(1-e_1)(1/4,2/5)+e_1(2/5,1/4),\\
+   (w_+,w_-)&=(1-e_2)(\eta,W)+e_2(W,\eta).
+\end{align*}
+With $\chi(v)=(1-v^2)_+^3$ define
+\[
+       b_e(t)=\sum_{\sigma=\pm1}\sigma\alpha_\sigma
+                \chi\bigl((t-\tau_\sigma)/w_\sigma\bigr).
+\]
+The intervals $I_\sigma=[\tau_\sigma-w_\sigma,\tau_\sigma+w_\sigma]$
+are disjoint and lie in a fixed compact subinterval of $(0,3/5)$.
+
+To preserve polynomial dependence on $x$, approximate
+$g_e(t)=b_e(t)/(t^{5/2}(1-t))$, extended by zero at the endpoints,
+by its Bernstein polynomial $C_e$ of degree at most $K^{76}$.
+Uniformly on the parameter square,
+\begin{equation}\label{eq:restricted-approx}
+    \|g_e\|_{C^2[0,1]}=O(\eta^{-2}),\qquad
+    \|C_e-g_e\|_{C^1[0,1]}=O(K^{-14}).
+\end{equation}
+The first estimate follows by differentiating the bumps. For the
+second, recall that the Bernstein polynomial of degree $n$ for $g$
+is the expectation of $g(X/n)$ for a binomial variable $X$ with
+parameters $n,t$. The variance bound gives a uniform error of at
+most $\|g'\|_\infty/\sqrt n$. Its derivative is the Bernstein
+average of degree $n-1$ of the slopes
+$n(g((j+1)/n)-g(j/n))$. Each slope differs from
+$g'(j/(n-1))$ by at most $\|g''\|_\infty/n$. Applying the value
+estimate to $g'$ gives \eqref{eq:restricted-approx}, since
+$\eta^{-2}K^{-38}=K^{-14}$.
+
+Set
+\begin{equation}\label{eq:restricted-profiles}
+ \begin{aligned}
+    h_{1,e}(t)&=t^{5/2}(1-t)C_e(t),\\
+    h_e&=h_0+(1-h_0^2)h_{1,e},\\
+    p_{\sigma,e}(t)&=(t-1)(1+\sigma h_e(t)).
+ \end{aligned}
+\end{equation}
+By \eqref{eq:restricted-approx}, $|h_{1,e}|<0.45$ on $[0,1]$
+for large $K$. In the factorization
+\[
+  1+\sigma h_e=(1+\sigma h_0)
+                 \bigl(1+\sigma(1-\sigma h_0)h_{1,e}\bigr)
+\]
+the second factor is therefore at least $0.1$. This gives
+$|h_e|\le1$. The zeros of $p_{\sigma,e}$ below $1$ are exactly the
+contacts where $h_0=-\sigma$, still of order $r$. Elsewhere below
+$1$ it is strictly negative. Both profiles have value $-1$ at $0$,
+value zero and slope one at $1$. As for $h_0$,
+$\operatorname{sgn}(x)h_e(x^2/2)$ is an odd polynomial divisible
+by $x^5$, now of degree $O(K^{76})$. The coefficients are continuous
+in $e$. By \eqref{eq:restricted-approx}, $h_{1,e}$ is within
+$O(K^{-14})$ of $b_e$ in $C^1[0,1]$. Its derivative may grow as
+$O(\eta^{-1})$ near the bumps, where $h_0,h_0'$ decay faster than
+any power of $K^{-1}$. On $[3/5,1]$ the bumps vanish identically.
+It follows that
+\begin{equation}\label{eq:bump-bounds}
+    \|h_e-b_e\|_{C^1[0,3/5]}=O(\eta),\qquad
+    \|h_e'\|_{C^0[3/5,1]}=O(K^4).
+\end{equation}
+
+\begin{lemma}\label{lem:restricted-signs}
+For \eqref{eq:restricted-profiles} define $m_{\sigma,e}$ and
+$S_{\sigma,e}$ as in Lemma~\ref{lem:lower}. The vector
+\[
+               H(e)=(m_{+,e}-m_{-,e},\, S_{+,e}-S_{-,e})
+\]
+has $i$-th component strictly positive on $e_i=0$ and strictly
+negative on $e_i=1$, for $i=1,2$. The inequalities hold uniformly
+in the other parameter for all sufficiently large $K$.
+\end{lemma}
+
+\begin{proof}
+Outside $I_\sigma$ we have $p_{\sigma,e}\ge-1-O(\eta)$.
+Indeed, on $[0,3/5]$ the other bump raises the profile by
+\eqref{eq:bump-bounds}, and on $[3/5,1]$ we have
+$p_{\sigma,e}\ge-4/5$ since $|h_e|\le1$. Evaluating at $\tau_\sigma$
+and bounding the depth over $I_\sigma$ give
+\[
+  (1-\tau_\sigma)(1+\alpha_\sigma)-O(\eta)
+    \le -m_{\sigma,e}
+    \le (1-\tau_\sigma+W)(1+\alpha_\sigma)+O(\eta).
+\]
+In particular each minimum lies strictly below the axis value
+$-1$, with a uniform gap. On $e_1=0$ the upper bound for the right
+depth is $0.951\cdot1.25+O(\eta)$ and the lower bound for the
+left depth is $0.9\cdot1.4-O(\eta)$. On $e_1=1$ the right depth
+is at least $0.95\cdot1.4-O(\eta)$ and the left depth is at most
+$0.901\cdot1.25+O(\eta)$. This proves the signs of the first
+component.
+
+On the faces $e_2=0$ and $e_2=1$, let $\sigma$ denote the side with
+$w_\sigma=\eta$. Write $\underline p_{\sigma,e}$ for the running
+minimum. At $\tau_\sigma$ it is at most $-0.9\cdot1.25+O(\eta)$,
+whereas at $\tau_\sigma+\eta$ it is at least $-1-O(\eta)$.
+The rise is at least $0.1$ for large $K$. By Cauchy--Schwarz,
+\[
+        S_{\sigma,e}=\int_0^1(\underline p_{\sigma,e}')^2\,\dd t
+                     \ge 0.01/\eta .
+\]
+
+For the opposite side write $p=p_{-\sigma,e}$. Outside $I_\sigma$
+we have $|p'|=O(K^4)$ by \eqref{eq:bump-bounds} and $w_{-\sigma}=W$.
+The total variation of $\underline p$ is at most two. On
+$I_\sigma=[v_1,v_2]$ we have $|p'|=O(\eta^{-1})$, but the narrow
+bump raises this profile, so $p(t)\ge t-1-O(\eta)$ there and
+$p(v_2)=v_2-1+O(\eta)$. Consequently
+\[
+   0\le\underline p(v_2)-\underline p(v_1)
+      \le p(v_2)-\min_{I_\sigma}p=O(\eta).
+\]
+Integrating $p'\,\dd\underline p$ inside and outside $I_\sigma$
+gives $S_{-\sigma,e}=O(1)+O(K^4)$. Since $\eta^{-1}=K^{12}$,
+the side with the narrow bump has the larger $S_{\sigma,e}$.
+It is the positive side on $e_2=0$ and the negative side on $e_2=1$.
+\end{proof}
+
+\subsection{Interpolation by an odd polynomial}
+\begin{proof}[Proof of Proposition~\ref{prop:restricted}]
+Fix $K=\max\{m+J,K_*\}$ with $K_*$ a sufficiently large absolute
+integer for the preceding estimates. Use the scales
+\eqref{eq:excursion-scales} and take
+\begin{equation}\label{eq:restricted-field}
+  \begin{aligned}
+      F(\sigma\sqrt{2t})&=M p_{\sigma,e}(t)+G_k(\sigma\sqrt{2t}),\\
+      G_k(x)&=\sqrt{k}\,x^D+x^5 V_k(x^2/2).
+  \end{aligned}
+\end{equation}
+The background term is a polynomial in $x$ by
+\eqref{eq:restricted-profiles}. Its even part is $M(x^2/2-1)$.
+We will choose a polynomial $V_k$ of degree at most $rL$.
+Require $D$ to be odd, larger than the background degree and
+larger than $5+2rL$. These requirements hold for
+$D\ge C(m+J)^{76}$ with a sufficiently large absolute $C$,
+allowing also for rounding $m$ upwards. The leading coefficient
+of $F$ is then $\sqrt{k}$, and \eqref{eq:profile-average} holds
+since $G_k$ is odd.
+
+At each contact $t_i$ there is exactly one sign
+$\sigma_i=-h_0(t_i)$ for which $p_{\sigma_i,e}$ vanishes.
+For each $\sigma$, assign the maps of $A_\sigma$ to distinct
+contacts with $\sigma_i=\sigma$, in order of decreasing $t_i$.
+Prescribe the Taylor polynomial of $G_k(\sigma_i\sqrt{2t})$
+at $t_i$ through order $r-1$ to be
+\[
+    R_{i,k}(t)=
+    \begin{cases}
+       -Q_i\bigl(k(t_i-t)/c_i\bigr) &
+                    \text{if }\Psi_{c_i,Q_i}\text{ is assigned to }t_i,\\
+       -k^2 & \text{if }t_i\text{ is unused}.
+    \end{cases}
+\]
+This is possible since $\deg Q_i\le m<r$ and the data are
+prescribed on only one side at each point. More precisely, take
+the Taylor coefficients through order $r-1$ of
+\[
+     \frac{R_{i,k}(t)-\sqrt{k}\,(\sigma_i\sqrt{2t})^D}
+          {\sigma_i(2t)^{5/2}}
+\]
+as the corresponding coefficients of $V_k$ at $t_i$. Prescribe
+also $V_k(1)$ so that $G_k(\sqrt{2})=0$. These are $rL+1$
+Hermite interpolation conditions at distinct points, determining
+a polynomial of degree at most $rL$. Its coefficients are
+$O(k^m)$ since the data are $O(k^m)$ and the interpolation
+matrix is fixed. From now on the constants may depend on the
+words, $K$ and $D$, but are uniform on the square of parameters.
+
+The normalized profiles $P_{\sigma,k,e}=F_\sigma/M$ converge to
+$p_{\sigma,e}$ in $C^2[0,1+\delta]$ since the odd correction
+is divisible by $x^5$ and has coefficients $O(k^m)$.
+By oddness and the interpolation at $1$, both finite profiles
+vanish at $1$. The limiting slopes there equal one. By
+compactness, we can take $t_*<1$ larger than every contact and
+$\delta>0$ small enough that both finite slopes exceed $1/2$
+on $[t_*,1+\delta]$ for large $k$. Together with the gap above
+the minima proved in Lemma~\ref{lem:restricted-signs}, this verifies
+\eqref{eq:profile-hyp}.
+
+Near $t_i$ the factorization following
+\eqref{eq:restricted-profiles} and the exact contact order give
+\[
+    -c_2 |t-t_i|^r\le p_{\sigma_i,e}(t)\le -c_1 |t-t_i|^r
+\]
+for some $c_1,c_2>0$ independent of $e$. Taylor's theorem gives
+\[
+   G_k(\sigma_i\sqrt{2t})=R_{i,k}(t)+O(k^m|t-t_i|^r).
+\]
+Since $M=k^{m+1}$, the background plus this Taylor remainder
+is nonpositive for large $k$. At an unused contact this gives
+$F_{\sigma_i}\le-k^2$. At an assigned contact it gives
+$F_{\sigma_i}\le-Q_i(v)$ with $v=k(t_i-t)/c_i$. On bounded
+$v$-intervals the background and remainder have size
+$O(k^{m+1-r})=O(k^{-1})$, proving \eqref{eq:local-profile}.
+The opposite limiting profile is strictly negative near $t_i$.
+Outside fixed small neighborhoods of all the contacts in
+$[0,t_*]$, both limits are uniformly negative. In each region
+with such a gap we have $F_\sigma\le-c_3 M$ for some $c_3>0$
+and all large $k$. Thus Lemma~\ref{lem:upper} gives
+$B_\sigma\to A_\sigma$ in $C^1[a,b]$ uniformly in $e$.
+
+It remains to choose $e$ for exact lower matches. By
+Lemma~\ref{lem:lower}, the continuous map $H_k$ of
+\eqref{eq:matching-map} converges uniformly on the square to
+the map $H$ of Lemma~\ref{lem:restricted-signs}. For large $k$
+its components have the same strict signs on their respective
+faces. Consider the map $e\mapsto e+H_k(e)$ followed by
+coordinatewise projection onto $[0,1]$. It maps the square
+continuously into itself, so Brouwer's theorem gives a fixed
+point. A coordinate equal to zero would strictly increase,
+and a coordinate equal to one would strictly decrease. The
+fixed point is therefore interior, where the fixed point
+equation implies $H_k(e)=0$.
+
+For any such choice $e=e(k)$, \eqref{eq:lower-matches} holds.
+Since $p_{\sigma,e}'(1)=1$ on the whole parameter square,
+Lemma~\ref{lem:relabel} applies with $c_*=1$ even if $e(k)$
+does not converge. Lemma~\ref{lem:closure} now gives the
+required $N$ cycles of \eqref{eq:scaled-lienard}.
+
+Fix a sufficiently large $k$. Use $X=x$, $Y=(y-F(0))/\sqrt{k}$
+and $\tau=\sqrt{k}\,\theta$, where $\theta$ is physical time.
+The resulting system is \eqref{eq:model} with
+$f(X)=(F(X)-F(0))/\sqrt{k}$. This polynomial is monic of
+degree $D$, with even part $MX^2/(2\sqrt{k})$ and $f'(0)=0$.
+\end{proof}
+
+For an odd target degree $d$ take $D=d-2$. With the formula
+of Lemma~\ref{lem:formula} and $h=\lceil\sqrt n\rceil$ in
+Lemma~\ref{lem:words}, the logarithm of $C(m+J)^{76}$ is still
+$O(n/\sqrt{\log n})$ by \eqref{eq:word-bounds}. Thus the same
+degree estimate as in Section~\ref{sec:scale} applies, after enlarging
+the absolute constant. Lemma~\ref{lem:integer} preserves positivity
+of the quadratic coefficient and every zero coefficient below $d$.
+Since the new leading term is odd, this proves the last assertion of
+Theorem~\ref{thm:main}.
+
+\section{Scope of the Lean formalization}\label{sec:formal}
+
+The electronic supplement includes Lean~4.35.0 source files and
+the transitive dependencies of the proof in an export for kernel
+checking. The file \code{ArticleStatement.lean} imports only
+Mathlib. Its proposition \code{Smale13.Article.Statement} asserts
+Theorem~\ref{thm:main} with a single constant and threshold. The
+proof is \code{Smale13.Article.main} in \code{Article.lean}.
+
+The statement counts an injective family of images of global
+nonconstant periodic solutions. For each image it requires an open
+neighborhood disjoint from every other such image. The derivative
+condition is imposed on a local map giving transverse first returns
+to the negative vertical ray. In the general case the images are
+radial graphs with strictly ordered radii. In the classical case
+the bounded complementary components contain the origin and
+each contains all subsequent curves and their bounded interiors.
+
+The formal estimates give the following constants, with
+$D(x)=2^{2^{4^{x+6}}}$. In both classes one may take $c=2^{-41}$ for
+$d\ge D(40)$. For the extra condition in odd degree one may take
+$c=2^{-53}$ for $d\ge D(46)$. These are thresholds for the formal
+construction. The estimates in the body of the paper are asymptotic.
+The source \code{Thirteen/Target.lean} also states the failure of every
+$A d^q$ and the quantitative lower bounds using only isolation.
+
+\subsection*{Differences between the two proofs}
+For Theorem~\ref{thm:main}, Lean implements the partition identity
+and the grid recursion. In place of \eqref{eq:square} it uses a
+Fourier convolution to encode integer squaring, in the tradition of
+\cite{cooley,schoenhage}. For the qualitative conclusion
+\code{Smale13.outgrows\_powers}, a separate construction replaces
+the partition identity by coordinate exchanges and interpolation
+adapted from OpenAI \cite[\S\S2--4]{eth}. Neither proof assumes
+a computational complexity result from \cite{claude,eth}.
+
+The formal dynamical argument starts from alternating signs with
+a margin. In the classical construction it estimates finite differences
+of lower crossings and uses two intermediate value arguments. A small
+perturbation chosen by excluding critical values makes the returns
+hyperbolic. The written proof instead preserves simple zeros by
+controlling derivatives and uses Brouwer's theorem to obtain exact
+matches. Thus the formalization certifies the main result by a
+somewhat different proof. The separate real-root theorem in the
+supplement counts distinct positive roots for integer coefficients.
+Simplicity in Corollary~\ref{cor:tau} follows in the written proof
+from \eqref{eq:sign} and the degree.
+
+\subsection*{Dependencies and checks}
+The proof uses Lean and Mathlib \cite{lean,mathlib} and 53 unmodified
+source modules from the project accompanying \cite{sextic}.
+These include code adapted there from Gerko's uniform-finiteness
+and \emph{TwoNests} projects. The license, revision identifiers,
+source credits and instructions for reproducing the checks are
+included in the supplement.
+
+For Theorem~\ref{thm:main}, the statement and its dependencies
+were exported separately without the project proofs. Their
+serialization matched the beginning of the full export byte for
+byte. The exported theorem has exactly that statement as its type.
+Four programs accepted the proof and its dependencies
+(\code{leanchecker}, \code{lean4lean} \cite{carneiro},
+\code{leanchecker-paranoid} and \code{con-ron}). Some implementations
+share code. The only axioms in the export are \code{propext},
+\code{Classical.choice} and \code{Quot.sound}.
+These checks concern the formal statements and proof terms.
+They do not verify each step of the exposition above.
+
+\subsection*{Use of artificial intelligence}
+OpenAI Codex was used to develop the mathematical arguments,
+write and check the Lean proofs, review the literature and prepare
+the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{allouche}
+J.-P. Allouche and J. Shallit,
+\href{https://cs.uwaterloo.ca/~shallit/Papers/ubiq15.pdf}{\emph{The ubiquitous Prouhet--Thue--Morse sequence}},
+in \emph{Sequences and Their Applications}, Springer, 1999, 1--16.
+
+\bibitem{alvarez}
+M. J. \'Alvarez, B. Coll, P. De Maesschalck and R. Prohens,
+\href{https://doi.org/10.1016/j.jde.2019.09.057}{\emph{Asymptotic lower bounds on Hilbert numbers using canard cycles}},
+J. Differential Equations \textbf{268} (2020), 3370--3391.
+
+\bibitem{carneiro}
+M. Carneiro,
+\href{https://doi.org/10.4230/LIPIcs.TYPES.2025.2}{\emph{Lean4Lean: Verifying a typechecker for Lean, in Lean}},
+in \emph{31st International Conference on Types for Proofs and Programs
+(TYPES 2025)}, LIPIcs \textbf{384} (2026), 2:1--2:23.
+
+\bibitem{cen}
+X. Cen, S. Chen and C. Zhang,
+\emph{A new construction for square estimate of the number of hyperbolic
+limit cycles in a single nest of planar polynomial vector fields},
+preprint, \arx{2612.19217}, 2026.
+
+\bibitem{chen}
+H. Chen, J. Jin, Z. Li and J. Zhou,
+\emph{A negative answer to a variant of the Lins--de Melo--Pugh conjecture},
+preprint, \arx{2611.19874}, 2026.
+
+\bibitem{christopher}
+C. J. Christopher and N. G. Lloyd,
+\href{https://doi.org/10.1098/rspa.1995.0081}{\emph{Polynomial systems: a lower bound for the Hilbert numbers}},
+Proc. Roy. Soc. London Ser. A \textbf{450} (1995), 219--224.
+
+\bibitem{claude}
+Claude (Anthropic),
+\emph{A $2^{o(n)}$ time algorithm for 3-SAT}, preprint, \hex{2610.00577v1},
+26 October 2026.
+
+\bibitem{cooley}
+J. W. Cooley and J. W. Tukey,
+\href{https://doi.org/10.1090/S0025-5718-1965-0178586-1}{\emph{An algorithm for the machine calculation of complex Fourier series}},
+Math. Comp. \textbf{19} (1965), 297--301.
+
+\bibitem{dmd}
+P. De Maesschalck and F. Dumortier,
+\href{https://doi.org/10.1016/j.jde.2010.12.003}{\emph{Classical Li\'enard equations of degree $n\ge6$ can have
+$[(n-1)/2]+2$ limit cycles}},
+J. Differential Equations \textbf{250} (2011), 2162--2176.
+
+\bibitem{dmh}
+P. De Maesschalck and R. Huzak,
+\href{https://doi.org/10.1007/s10884-014-9358-1}{\emph{Slow divergence integrals in classical Li\'enard equations near centers}},
+J. Dynam. Differential Equations \textbf{27} (2015), 177--185.
+
+\bibitem{dmt}
+P. De Maesschalck and J. Torregrosa,
+\href{https://doi.org/10.1016/j.jde.2025.113307}{\emph{Limit cycles and critical periods with non-hyperbolic slow-fast systems}},
+J. Differential Equations \textbf{433} (2025), 113307.
+
+\bibitem{dpr}
+F. Dumortier, D. Panazzolo and R. Roussarie,
+\href{https://doi.org/10.1090/S0002-9939-07-08688-1}{\emph{More limit cycles than expected in Li\'enard equations}},
+Proc. Amer. Math. Soc. \textbf{135} (2007), 1895--1904.
+
+\bibitem{dr}
+F. Dumortier and R. Roussarie,
+\href{https://doi.org/10.3934/dcds.2007.19.631}{\emph{Bifurcation of relaxation oscillations in dimension two}},
+Discrete Contin. Dyn. Syst. \textbf{19} (2007), 631--674.
+
+\bibitem{ecalle}
+J. \'Ecalle, \emph{Introduction aux fonctions analysables et preuve
+constructive de la conjecture de Dulac}, Hermann, Paris, 1992.
+
+\bibitem{feng}
+K. Feng, \emph{A sharp bound on limit cycles of odd septic Li\'enard
+systems}, preprint, \arx{2612.20601}, 2026.
+
+\bibitem{gkt}
+I. Garc\'ia-Marco, P. Koiran and S. Tavenas,
+\href{https://doi.org/10.1007/978-3-662-48054-0_30}{\emph{Log-concavity and lower bounds for arithmetic circuits}},
+in \emph{Mathematical Foundations of Computer Science 2015},
+Springer, 2015, 361--371. \arx{1503.07705}.
+
+\bibitem{gasull}
+A. Gasull,
+\href{https://doi.org/10.1007/s40863-024-00471-2}{\emph{From Abel's differential equations to Hilbert's 16th problem}},
+S\~ao Paulo J. Math. Sci. \textbf{18} (2024), 1342--1379.
+
+\bibitem{sextic}
+A. Gerko (contributor),
+\emph{A sextic lower bound for the Hilbert number via nested limit cycles},
+preprint, \hex{2612.02962v1}, 2026.
+\href{https://github.com/agerko1729/hilbert-16-sextic/tree/18650d019705695280f5e73edd4829f3880f2acf}{Lean 4.35.0 project, revision \code{18650d0}}.
+
+\bibitem{uniformlean}
+A. Gerko (contributor), \emph{Uniform finiteness of limit cycles of planar
+polynomial vector fields}, preprint, \hex{2612.02523v1}, 2026.
+
+\bibitem{hanli}
+M. Han and J. Li,
+\href{https://doi.org/10.1016/j.jde.2011.11.024}{\emph{Lower bounds for the Hilbert number of polynomial systems}},
+J. Differential Equations \textbf{252} (2012), 3278--3304.
+
+\bibitem{hardy}
+G. H. Hardy,
+\href{https://archive.org/details/messengermathem03glaigoog/page/n137/mode/1up}{\emph{On the zeroes of a class of integral functions}},
+Messenger Math. \textbf{34} (1904), 97--101.
+
+\bibitem{hilbert}
+D. Hilbert,
+\href{https://doi.org/10.1090/S0002-9904-1902-00923-3}{\emph{Mathematical problems}},
+translated by M. W. Newson, Bull. Amer. Math. Soc. \textbf{8} (1902), 437--479.
+
+\bibitem{hrubes}
+P. Hrube\v{s},
+\href{https://theoryofcomputing.org/articles/v009a010/}{\emph{On the real $\tau$-conjecture and the distribution of complex roots}},
+Theory Comput. \textbf{9} (2013), 403--411.
+
+\bibitem{hwy}
+P. Hrube\v{s}, A. Wigderson and A. Yehudayoff,
+\href{https://doi.org/10.1090/S0894-0347-2011-00694-2}{\emph{Non-commutative circuits and the sum-of-squares problem}},
+J. Amer. Math. Soc. \textbf{24} (2011), 871--898.
+
+\bibitem{hutchinson}
+J. I. Hutchinson,
+\href{https://doi.org/10.2307/1989293}{\emph{On a remarkable class of entire functions}},
+Trans. Amer. Math. Soc. \textbf{25} (1923), 325--332.
+
+\bibitem{ilyashenko}
+Yu. S. Ilyashenko, \emph{Finiteness theorems for limit cycles},
+Transl. Math. Monogr. \textbf{94}, American Mathematical Society, 1991.
+
+\bibitem{itenberg}
+I. Itenberg and E. Shustin,
+\href{https://doi.org/10.1215/S0012-7094-00-10211-6}{\emph{Singular points and limit cycles of planar polynomial vector fields}},
+Duke Math. J. \textbf{102} (2000), 1--37.
+
+\bibitem{khoruzhii}
+K. Khoruzhii,
+\href{https://lemmata.iol.berlin/crossing-decomposition}{\emph{Crossing decomposition for subquadratic noncommutative circuits}},
+Lemmata, 2 November 2026.
+
+\bibitem{koiran}
+P. Koiran, \emph{Shallow circuits with high-powered inputs},
+in \emph{Innovations in Computer Science}, 2011, 309--320. \arx{1004.4960}.
+
+\bibitem{kpt}
+P. Koiran, N. Portier and S. Tavenas,
+\href{https://doi.org/10.1016/j.jsc.2014.09.036}{\emph{A Wronskian approach to the real $\tau$-conjecture}},
+J. Symbolic Comput. \textbf{68} (2015), 195--214.
+
+\bibitem{kurtz}
+D. C. Kurtz,
+\href{https://doi.org/10.1080/00029890.1992.11995845}{\emph{A sufficient condition for all the roots of a polynomial to be real}},
+Amer. Math. Monthly \textbf{99} (1992), 259--263.
+
+\bibitem{lmp}
+A. Lins, W. de Melo and C. C. Pugh,
+\href{https://doi.org/10.1007/BFb0085364}{\emph{On Li\'enard's equation}},
+in \emph{Geometry and Topology}, Lecture Notes in Math. \textbf{597},
+Springer, 1977, 335--357.
+
+\bibitem{liu}
+J. Liu, C. Qin and X. Sun,
+\emph{A power lower bound for the Hilbert numbers of planar polynomial
+vector fields}, preprint, \arx{2611.37789}, 2026.
+
+\bibitem{lundberg}
+E. Lundberg, \emph{A quartic lower bound for the Hilbert number},
+preprint, \arx{2612.01169}, 2026.
+
+\bibitem{mathlib}
+The mathlib Community,
+\href{https://doi.org/10.1145/3372885.3373824}{\emph{The Lean mathematical library}},
+in \emph{Certified Programs and Proofs}, ACM, 2020, 367--381.
+
+\bibitem{meixner}
+J. Meixner,
+\href{https://doi.org/10.1112/jlms/s1-9.1.6}{\emph{Orthogonale Polynomsysteme mit einer besonderen Gestalt der erzeugenden Funktion}},
+J. London Math. Soc. \textbf{9} (1934), 6--13.
+
+\bibitem{lean}
+L. de Moura and S. Ullrich,
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean 4 theorem prover and programming language}},
+in \emph{Automated Deduction---CADE 28}, Springer, 2021, 625--635.
+
+\bibitem{dlmf}
+National Institute of Standards and Technology,
+\emph{Digital Library of Mathematical Functions},
+\href{https://dlmf.nist.gov/18.19.T1}{Table~18.19.1} and
+\href{https://dlmf.nist.gov/18.23.E4}{Eq.~18.23.4}.
+
+\bibitem{uniform}
+OpenAI,
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/uniform-bounds-for-planar-polynomial-limit-cycles-September-24-2026}{\emph{Uniform bounds for planar polynomial limit cycles}},
+preprint, 24 September 2026.
+
+\bibitem{quintic}
+OpenAI,
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/two-limit-cycles-for-quintic-lienard-systems-September-24-2026}{\emph{Two limit cycles for quintic Li\'enard systems}},
+preprint, 24 September 2026.
+
+\bibitem{eth}
+OpenAI,
+\href{https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{\emph{The Exponential Time Hypothesis is false}},
+preprint, revised 25 October 2026.
+
+\bibitem{petrovitch}
+M. Petrovitch,
+\href{https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1908.2/ICM1908.2.ocr.pdf\#page=42}{\emph{Une classe remarquable de s\'eries enti\`eres}},
+in \emph{Atti del IV Congresso Internazionale dei Matematici},
+Rome, 1908, vol.~II, 1909, 36--43.
+
+\bibitem{pokutta}
+S. Pokutta,
+\href{https://lemmata.iol.berlin/energy-shell-crossings}{\emph{Exact-energy crossing decompositions and balanced fusion}},
+Lemmata, 27 November 2026.
+
+\bibitem{qin}
+C. Qin and X. Sun, \emph{Hierarchical Melnikov realization: Logarithmic
+factor improvement to Hilbert number lower bounds},
+preprint, \arx{2610.12218}, 2026.
+
+\bibitem{schoenhage}
+A. Sch\"onhage and V. Strassen,
+\href{https://doi.org/10.1007/BF02242355}{\emph{Schnelle Multiplikation gro{\ss}er Zahlen}},
+Computing \textbf{7} (1971), 281--292.
+
+\bibitem{smale}
+S. Smale,
+\href{https://doi.org/10.1007/BF03025291}{\emph{Mathematical problems for the next century}},
+Math. Intelligencer \textbf{20} (1998), no.~2, 7--15.
+See \href{https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf\#page=15}{Problem~13, pp.~15--16 of the second version}.
+
+\bibitem{toom}
+A. L. Toom,
+\href{https://www.mathnet.ru/eng/dan27978}{\emph{The complexity of a scheme of functional elements simulating the multiplication of integers}},
+Dokl. Akad. Nauk SSSR \textbf{150} (1963), 496--498.
+
+\end{thebibliography}
+\end{document}

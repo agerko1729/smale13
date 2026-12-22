@@ -1,0 +1,1 @@
+'Smale13.Article.main' depends on axioms: [propext, Classical.choice, Quot.sound]
