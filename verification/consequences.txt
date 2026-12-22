@@ -1,0 +1,30 @@
+Checking upstream file digests
+Upstream source build report SHA-256 76e4cc5b3de19f9c41ecd9845ba515ddec76e962bfb7a9b87e8c2ada9fdfac06
+Runner SHA-256 44199496c67e11a4ef79f3608842462fe9fce3619fa9407dbe6de7b2e4f7c518
+Type comparison program SHA-256 69312a36f3c4d2adbb5025fa40235ba04196c660471edce6a3c6762bb0101782
+'Smale13.Article.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Smale13.Article.smale_of_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Smale13.Article.radial_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Smale13.Article.smale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Smale13.Article.with_interiors' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanexport Article.Consequences -- Smale13.Article.Statement Smale13.Article.main Smale13.Article.smale Smale13.Article.with_interiors
+Matched the entire article theorem and all its dependencies byte for byte. 444568240 bytes
+SHA-256 ArticleStatement.lean a507f3258d630dcb5943bba50dfd42b28eea2e035dfa136bf163c831272d3968
+SHA-256 Article.lean 27902b76176f1ab14beb7ead39a5a8695d5929153f6ae2cb4f9b045adae4b62f
+SHA-256 Article/Growth.lean 6304c26862a82748fe61bde1f8a0d1f5498cdec3a1f31c4cfe5ead2131a51e8d
+SHA-256 Article/Nesting.lean e2cd208dbffb0a8166e4ca3a762cb9d940cc123ece591ff9f839f0465da70b4c
+SHA-256 Article/Consequences.lean a280e6f975c534cca75b547b9cab19db49de3fa9dec7e4419503e1dcd8bab729
+Statement export SHA-256 2ed796fb89f5df8b86a9d7636d90b87aaf7a5e3d9a194d64eb375e01778a9703
+Proof export SHA-256 fa7f407966aa0400476f3cab76ab0f40bae2ed13f03db7e3000c87e4ad86e284
+Proof export bytes 445559696
+Structurally matched 18275 dependent declarations and both theorem types.
+Only axioms Classical.choice, propext and Quot.sound.
+Running leanchecker SHA-256 9ef6baeb28d5e28897d5ed6dddd60ff81e511d97374013ece435dff38e9e0137
+leanchecker exit 0 elapsed seconds 103.1
+Running lean4lean SHA-256 2463006ea615a6f69c80689142cf7cb0a8724fc7819c57ad2b395e99eb6a9f3c
+lean4lean exit 0 elapsed seconds 158.4
+Running leanchecker-paranoid SHA-256 3430a114fcb94d1697555bed88f252a1479d936aff26f36fd2dd1f098144ec9c
+leanchecker-paranoid exit 0 elapsed seconds 136.2
+Running con-ron SHA-256 4e351dd1d556da22efb44c17be30e3ff3900780730ce642ee007d1416d332d40
+con-ron exit 0 elapsed seconds 13.0
+Both results verified on the same export.

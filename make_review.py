@@ -76,6 +76,9 @@ extra = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "formal/Articl
          "verification/verification.txt", "verification/upstream.json",
          "verification/library-sources.txt", "checks/change_article.py",
          "verification/article/invalid/summary.txt", "licenses/Lean4-LICENSES"}
+extra.update({"formal/Article/Growth.lean", "formal/Article/Nesting.lean",
+              "formal/Article/Consequences.lean", "verification/consequences.py",
+              "verification/consequences.txt", "verification/structure.py"})
 for prog in checkers:
     extra.update({"verification/article/" + prog + ".log",
                   "verification/article/invalid/Smale13.Article.main." + prog + ".log"})

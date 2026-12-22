@@ -20,6 +20,15 @@ Read [formal/ArticleStatement.lean](formal/ArticleStatement.lean). It imports on
 
 The exposition and the formal proofs use different intermediate arguments, as explained in Appendix B. The included export has **Smale13.Article.main** as its sole theorem target. The sources also prove other conclusions such as the failure of the real-root bound. Use **lake build Thirteen** to build the full collection.
 
+## From Theorem 1.1 to Smale's two questions
+
+[Article/Consequences.lean](formal/Article/Consequences.lean) applies **Smale13.Article.main** twice.
+
+- **Smale13.Article.smale** refutes both [proposed bounds](formal/Thirteen/Questions.lean). The [growth proof](formal/Article/Growth.lean) shows that the rate eventually dominates any $A d^q$. It also checks that the stronger isolation condition implies isolation in the sense used in the questions.
+- **Smale13.Article.with_interiors** gives Theorem 1.1 with nesting by bounded complementary components in every case. For the [radial proof](formal/Article/Nesting.lean), divide the distance to the origin by the radius of the curve in that direction. The quotient is continuous even where the choice of angle jumps. The points where it is less than one form the unique bounded component of the complement.
+
+These two deductions are supplied as source files. Build them from the supplement root with **lake build +Article.Consequences**. The [separate check](verification/consequences.txt) confirms that the larger export begins with the entire distributed proof, byte for byte. It compares the two additional theorem types to independently compiled statements and runs the same four programs. To repeat it after the strict build below, use **verification/consequences.py** in place of **verification/article.py** and choose a new output directory. The exact comparison requires a matching build and serializer.
+
 ## Check the export
 
 Use a trusted Lean 4.35.0 installation. Decompress [Article.ndjson.xz](proof/Article.ndjson.xz), then run **leanchecker --from-export Article.ndjson**. The checker uses the proof terms of all mathematical dependencies in the file. No local project or library binaries are needed.

@@ -14,6 +14,8 @@ for an absolute $c>0$. This holds for general planar polynomial fields and for c
 2. Read the [proof of Smale13.Article.main](formal/Article.lean). It chooses one constant and threshold and combines the three constructions in [Clique/Result.lean](formal/Thirteen/Clique/Result.lean).
 3. Consult the [check report](verification/article/report.txt), [negative control](verification/article/invalid/summary.txt) and [explanation of the checks](verification/README.md).
 
+Two [short deductions](formal/Article/Consequences.lean) apply this exact theorem. The first rules out both of Smale's bounds. The second shows that **all three families** are nested in the sense of bounded complementary components. See the [growth argument](formal/Article/Growth.lean), [radial argument](formal/Article/Nesting.lean) and [check report](verification/consequences.txt). To build these optional results, run **lake build +Article.Consequences**.
+
 The example thresholds are extremely large. The argument gives no practical bound on the size of the coefficients. The formal and written proofs differ in several steps, as explained in Appendix B and the proof guide. The work has not undergone external peer review.
 
 ## Build the main theorem

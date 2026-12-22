@@ -42,6 +42,7 @@ For an odd target degree, Appendix A forces the even part of the primitive to be
 | Question | Lean sources |
 |---|---|
 | Where is Theorem 1.1 in full? | [Mathlib-only statement](formal/ArticleStatement.lean), [proof](formal/Article.lean), [single-theorem export and digest report](verification/article/report.txt) |
+| How does this very theorem imply both answers and nesting by interiors? | [Deduction](formal/Article/Consequences.lean), [comparison with every power](formal/Article/Growth.lean), [interiors of radial graphs](formal/Article/Nesting.lean) |
 | What exactly is counted? | [Target](formal/Thirteen/Target.lean), [Questions](formal/Thirteen/Questions.lean) |
 | What proves the two statements? | [Solution](formal/Thirteen/Solution.lean), [Estimate](formal/Thirteen/Estimate.lean), [Answers](formal/Thirteen/Answers.lean) |
 | How are many alternate signs made cheaply? | [Gaussian signs](formal/Thirteen/Graph/Gaussian.lean), [network](formal/Thirteen/Graph/Main.lean), [grid assignment](formal/Thirteen/Assign/Main.lean) |
