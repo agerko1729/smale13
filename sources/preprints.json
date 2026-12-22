@@ -1,0 +1,42 @@
+{
+  "claude": {
+    "url": "https://hexagonmath.org/pdf/2610.00577v1",
+    "sha256": "85034e06e1d058aa4ed7d895c226ae755ebd3a5c6614b07ba14981915c4f7360",
+    "bytes": 897574
+  },
+  "sextic": {
+    "url": "https://hexagonmath.org/pdf/2612.02962v1",
+    "sha256": "98ab1b10478f184c20b7e96a83489ea2404d8f21b4a348d6135587fc5936af37",
+    "bytes": 447158
+  },
+  "uniformlean": {
+    "url": "https://hexagonmath.org/pdf/2612.02523v1",
+    "sha256": "b19b5b06d0e883246e3b39b0487e58c4432356a9834be921a0f793d068e7bddf",
+    "bytes": 2500597
+  },
+  "khoruzhii": {
+    "url": "https://raw.githubusercontent.com/ZIB-IOL/lemmata/5e89fdff062e22bd5b1f0efb6a046cf22fd29e64/docs/crossing-decomposition/index.md",
+    "sha256": "197d441d59e4727896719ffdff96c99ae5092e7b7514e820c967d0165513b55e",
+    "bytes": 11951
+  },
+  "pokutta": {
+    "url": "https://raw.githubusercontent.com/ZIB-IOL/lemmata/5e89fdff062e22bd5b1f0efb6a046cf22fd29e64/docs/energy-shell-crossings/index.md",
+    "sha256": "5bc6c11eb29a14667652325b36670d20713421bc382175aefb4e77fb8bf62887",
+    "bytes": 8171
+  },
+  "uniform": {
+    "url": "https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/uniform-bounds-for-planar-polynomial-limit-cycles-September-24-2026/uniform-bounds-for-planar-polynomial-limit-cycles-September-24-2026.pdf",
+    "sha256": "8ff8e55372a94e4f494f3412539a3dfb05cb7f36b66e7b94d9be8f99603fbe89",
+    "bytes": 1291731
+  },
+  "quintic": {
+    "url": "https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/two-limit-cycles-for-quintic-lienard-systems-September-24-2026/two-limit-cycles-for-quintic-lienard-systems-September-24-2026.pdf",
+    "sha256": "33941e46486c5fef246371cc3db57c18edb1935e49bc9e71dce6c30d8afbe71a",
+    "bytes": 409470
+  },
+  "eth": {
+    "url": "https://raw.githubusercontent.com/openai/math/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf",
+    "sha256": "5b1612dc2eebb2cad5b4cbe62d1fed2982f01ab1908c26f70010a651487e8123",
+    "bytes": 887884
+  }
+}

@@ -1,8 +1,8 @@
 # Superpolynomially many limit cycles in planar polynomial systems
 
-[Read the anonymous article](paper/smale13.pdf) · [LaTeX source](paper/smale13.tex) · [Guide to the argument](PROOF-GUIDE.md)
+[Read the anonymous article](paper/smale13.pdf) · [LaTeX source](paper/smale13.tex) · [Guide to the argument](PROOF-GUIDE.md) · [Response to the referee](review/response.pdf)
 
-Theorem 1.1 gives a negative answer to both growth questions in [Smale's Problem 13](https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf#page=15). For every sufficiently large exact degree $d$, the number of nested hyperbolic limit cycles can exceed
+Theorem 1.1 rules out a universal power bound for both classes discussed in [Smale's Problem 13](https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf#page=15). For every sufficiently large exact degree $d$, the number of nested hyperbolic limit cycles can exceed
 
 $$d^{c\sqrt{\log\log d}}$$
 
@@ -16,7 +16,9 @@ for an absolute $c>0$. This holds for general planar polynomial fields and for c
 
 Two [short deductions](formal/Article/Consequences.lean) apply this exact theorem. The first rules out both of Smale's bounds. The second shows that **all three families** are nested in the sense of bounded complementary components. See the [growth argument](formal/Article/Growth.lean), [radial argument](formal/Article/Nesting.lean) and [check report](verification/consequences.txt). To build these optional results, run **lake build +Article.Consequences**.
 
-The example thresholds are extremely large. The argument gives no practical bound on the size of the coefficients. The formal and written proofs differ in several steps, as explained in Appendix B and the proof guide. The work has not undergone external peer review.
+The example thresholds are extremely large. The argument gives no practical bound on the size of the field coefficients. Appendix B states the full theorem in mathematical notation and describes the differences between the formal and written proofs. The new computations about coefficient sizes in §4.2 concern the scalar polynomial and its sparse factors. The single-theorem export certifies Theorem 1.1.
+
+The [anonymous response](review/response.tex) addresses the 35 requests and 11 minor points in the supplied report. Its reviewer had the earlier article without the Lean supplement. The checks recorded here are local. No journal submission, acceptance or independent review of the Lean proof is claimed.
 
 ## Build the main theorem
 
@@ -55,10 +57,11 @@ By default this runs **leanchecker**. The wrapper also checks the statement dige
 - [Rebuild instructions](formal/README.md) cover the stricter source build, independent statement comparison and all four checking programs.
 - [Related results](formal/Thirteen/Target.lean) give the failure of every power bound and explicit quantitative refinements. The [larger export](proof/Smale13-proof.ndjson.gz) has 32 named results, including the [real-root counterexamples](formal/Thirteen/Tau/Statement.lean).
 - [Sources and credits](sources/README.md) document the seven projects surveyed, the 53 imported modules, older sources, pinned revisions and the [upstream licenses](licenses/). The article includes the mathematical bibliography and a disclosure of AI assistance.
-- [Manuscript files](paper/) include the four vector figures. Run pdfLaTeX or XeLaTeX twice on **smale13.tex** from that directory. The bibliography is included in the source.
+- [Manuscript files](paper/) include eight vector figures. Run pdfLaTeX or XeLaTeX on **smale13.tex** from that directory until references settle. Allow three passes. The bibliography is included in the source. The [response](review/) compiles independently from **response.tex**.
+- [Numerical examples](checks/formula_examples.py) reproduce the matching coefficients, sample margins and degree comparisons. An [exact series calculation](checks/word_example.py) illustrates the forward maps in Remark 6.3. Both use only the Python standard library. These finite examples illustrate the written proof.
 
 ## Prepare the anonymous review files
 
-From the repository root, run **python3 make_review.py review-files** with a new directory name. The [packaging script](make_review.py) writes the PDF, a five-file LaTeX source ZIP, the [Lean supplement](REVIEW.md) as a separate ZIP, and SHA-256 hashes. The archives omit Git metadata and links to this repository. They preserve citations, software credits and license notices. The larger 32-result export stays outside the review archives.
+From the repository root, run **python3 make_review.py review-files** with a new directory name. The [packaging script](make_review.py) writes the article PDF, a nine-file LaTeX source ZIP, the [Lean supplement](REVIEW.md) as a separate ZIP, the response PDF and SHA-256 hashes. The archives omit Git metadata and links to this repository. They preserve citations, software credits and license notices. The response and the larger 32-result export stay outside the archives.
 
-The supplied figures require no further processing. Optional [plotting scripts](paper/figures/) use Python and ReportLab. Run each with a destination PDF path. They use embedded Windows font subsets by default, or Liberation fonts from the directory set in **PLOT_FONTS**. The pictures illustrate the argument and are not used as input to the proof.
+The supplied figures require no further processing. The optional [plotting scripts](paper/figures/) use Python and ReportLab. Give **schematics.py** a destination directory for its four PDFs. Give **gaussian.py**, **rectangle.py**, **excursion.py** and **contacts.py** a destination PDF filename apiece. They embed Windows font subsets by default, or Liberation fonts from the directory set in **PLOT_FONTS**. No plot is used as input to the proof.

@@ -1,0 +1,290 @@
+% Compile twice with pdfLaTeX or XeLaTeX. No external files are needed.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.05in,textheight=9.05in,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Response to the referee on Superpolynomially many limit cycles in planar polynomial systems},pdfauthor={}}
+\definecolor{ink}{HTML}{204762}
+\setlength{\parindent}{0pt}
+\linespread{1.035}
+\setlength{\parskip}{6.8pt}
+\setlength{\emergencystretch}{1em}
+\pagestyle{empty}
+\raggedbottom
+\newcommand{\head}[2]{%
+  \pdfbookmark[0]{#2}{resp#1}%
+  {\sffamily\small\color{ink}Superpolynomially many limit cycles\hfill Anonymous review copy\qquad \thepage}\par
+  \vspace{4pt}{\color{ink}\hrule height .55pt}\vspace{7pt}
+  {\LARGE\bfseries #2\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\large\color{ink}\bfseries #1\par}\vspace{-3pt}}
+\newcommand{\reply}[1]{\par\noindent{\sffamily\bfseries\color{ink}#1}\enspace\ignorespaces}
+\newcommand{\file}[1]{{\small\texttt{#1}}}
+\begin{document}
+\head{1}{Response to the referee}
+\emph{Superpolynomially many limit cycles in planar polynomial systems}
+
+Thank you for the detailed checks and for identifying the steps that were
+hardest to reconstruct. We have reorganized the proof into three parts,
+expanded the estimates and added four figures. Theorem~1.1 and its Lean
+proof are unchanged. The supplement accompanies this revision.
+Numbers beginning with R follow the report. M denotes a minor point.
+Section and figure numbers refer to the revised article.
+
+\topic{The polynomial and its labels}
+\reply{R1} Section~2.3 specifies the range $[0,2^{\lambda_n})$ of integer
+labels. At a row vertex the $2g$ outgoing labels must all come from
+one polynomial of degree less than $g$. We check the digit bounds
+and every padding bit, even in a partially filled digit.
+
+\reply{R2, R3} The initial partition alphabet is larger. The gain comes
+from halving the edge count $M$ while keeping the sum of edge weights
+at most $E$. The logarithm of the count is then bounded by $3\sqrt{ME}$.
+Individual weights may increase. The choice of $g$ in \S2.2 starts
+at $n\ge256$, making each grid side even.
+
+\topic{Two decompositions and the cost of the formula}
+\reply{R4, R5, R6, R7} In \S3 the weights are $e_0,e_1$. We give the
+row and column factors explicitly. The index $(e,i)$ records how many
+ones have been added to a partition and which coefficient to extract.
+Thus the images of different injections may overlap. Extraction in
+$\mathbb Q[[t]]$ uses only finite sums. The signed example has
+coefficient sum $1$ and absolute sum $185$. No positivity is needed.
+
+\reply{R8, R9} Lemma~4.1 assigns each factor to a specified merged
+vertex. For side length $q$ the block inherits $2M/q$ end labels
+of total weight at most $2E$. Figures~3 and~4 show the paired
+edges and the formula tree, including its outer arity $2$.
+
+\reply{R10} Section~4.1 gives an explicit majorant $A_n$ for $\log S$.
+Its ratios to $n\log 2$ round to $1.331$, $0.941$, $0.666$ for
+$\ell=11,12,13$. The estimate gives a saving for $n\ge 2^{16384}$.
+It says nothing about the smallest possible formula.
+
+\reply{R11} Corollary~4.2 records $r,\log t,\log k$. Section~4.2
+distinguishes the cost of clearing $P_n$ from the sizes of the
+individual factor coefficients. See also R31 below.
+
+\reply{M2, M3, M4, M5} We prove the $1/2$ sign margin by bounding
+two alternating tails, use $B_{kq}(1)=0$ at the diagonal evaluation,
+give the intermediate $\zeta(2)/t$ bound and deduce simplicity by
+exhausting the degree.
+
+\newpage
+\head{2}{From roots to return maps}
+\topic{The annulus construction}
+\reply{R12} Lemma~5.1 now gives the order and length for scaling,
+inversion, addition at matched orders and the commutator. Its
+proof fixes the sign of the bracket. The former Lemma~5.1 is
+now Theorem~1.2.
+
+\reply{R13} Section~5 chooses the time parameter $u$ first and fixes
+a $C^1$ tolerance on a compact input interval. The choices of
+$A$, $\varepsilon$, $\alpha$ and $\rho$ each use less than one
+quarter of it. The resulting first-return map retains the simple
+fixed points. Figure~5 shows how the motions are scheduled during
+one turn.
+
+\reply{R14} We give the exact domain of the ideal motion in \S5.3.
+For $\xi\ne0$ the time-$\tau$ map of $\dot s=e^{\xi s}$ exists at $s$
+precisely when
+\[
+                       e^{-\xi s}-\xi\tau>0 .
+\]
+The correction for a finite $A$ matters at the boundary. In the
+rational approximation the rescaled coordinate after translation is
+\[
+             (1-\xi s/A)e^{-\xi s-v_1}-\xi\tau .
+\]
+It is eventually positive on each compact subset of the ideal
+domain. At $\xi=1,\ s=-1,\ \tau=e$ the ideal expression vanishes
+but the second is positive for large $A$, since $v_1=O(Ae^{-A})$.
+We use only the compact-subset assertion for the rational inverse.
+
+\reply{R15} Section~5.6 locates the extra line of equilibria outside
+the annulus. On the annulus the multiplying factor is positive,
+so the time change preserves the first return.
+
+\topic{Composing forward maps}
+\reply{R16} The remark after Lemma~6.2 works through the two-profile
+example. At $z=1$ the order-five coefficient of the unmodified
+difference is $45056/3$. The desired order-four coefficient is
+$1/2$. This explains the numerical difficulty. The former
+number measures one contribution to the error of the modified words.
+
+\reply{R17, R18} Section~6.2 explains why antisymmetry permits
+$p\ge s$ and writes out both words at $s=1$. Section~6 gives the
+left-to-right convention for lists and explains the corresponding
+product of substitution operators.
+
+\reply{R19} Section~6.3 works out $n=4,\ h=2,\ a=3$ with coprime
+moduli $21,25$. It shows why $h=\lceil\sqrt n\rceil$ makes the
+terms $Rh$ and $\log m$ negligible on the scale $n/\sqrt{\log n}$.
+
+\reply{M6, M7} We restrict actual forward motions to positive $u$
+and give $8(\ell+1)\le16\ell$ for $\ell\ge1$ in the length estimate.
+
+\newpage
+\head{3}{Closing the Li\'enard orbits}
+\topic{Two labels for one orbit}
+\reply{R20} Figure~7 shows the two half-orbits in the original coordinates.
+Starting with the label $s$ on the right, we find the label
+$s'=\phi_k(s)$ on the left by matching the lower crossings.
+The orbit closes when $B_+(s)=B_-(s')$. The labels need not agree.
+
+\reply{R21} In \S7.1 the parameter set is compact and fixed before
+$k$ grows. The constants $t_*,\delta,c$ are uniform in the
+parameters and in $k$.
+
+\reply{R22} The sign observation applies in the neighborhoods used
+in \S7.3. For $x<0$ and odd $D$, the term
+$k^{-1}(t-1)x^{D-2}$ is positive for $t<1$, zero at $t=1$ and
+negative for $t>1$, where $t=x^2/2$. We bound the absolute error
+by $C_D/k$ near the contacts.
+
+\reply{R23} Section~7.2 counts the degree of the background term.
+It is \emph{at most} $4(m+3)J+9$. The highest coefficient may
+vanish. Reserving the next odd degree for the leading term gives
+the sufficient bound in (7.1).
+
+\topic{The lower interval and its sensitivity}
+\reply{R24} We adopt the referee's squared-derivative formula. To make
+the distinction from the limiting profile $p$ visible in plain text,
+we denote its running minimum by $q$. Section~7.4 proves
+\[
+  q(t)=\min_{t\le v\le1}p(v),\qquad
+  \mathcal I_{\sigma,e}=\int_0^1(q'(t))^2\,dt=\int_0^1 p'(t)\,dq(t).
+\]
+On the flat portions of $q$ the contribution vanishes. We relate
+this expression to slow divergence and to the limit of
+$-\mu\log\mathcal W_\sigma$, where $\mathcal W_\sigma$ is the
+length of the lower interval. Agreement of the lengths alone
+does not control the change of label. Section~7.5 explains how
+the relative derivative estimate in (7.15) provides this control.
+
+\topic{A quadratic even part}
+\reply{R25} Appendix~A explains the roles of the bump locations,
+heights and widths in tuning the two lower crossings. Each side
+needs at most $J$ contacts. At unused contacts we prescribe
+the correction $-k^2$. The power $76$ comes from the Bernstein
+approximation rate. It enters the sufficient degree in the written
+proof as well. A fixed power of this size does not change the
+asymptotic order of the growth exponent.
+
+\reply{M8, M9, M10} Section~7.4 defines $\kappa$ where it is needed.
+Appendix~A gives the derivative estimate for Bernstein polynomials
+and repeats that uniform convergence and the boundary signs suffice.
+The chosen parameters need not converge.
+
+\newpage
+\head{4}{The formal theorem and its scope}
+\topic{What can be checked}
+\reply{R26} Appendix~B transcribes \file{Smale13.Article.Statement}
+in mathematical notation and gives every predicate used in it.
+In particular, each selected periodic orbit $C$ has an open
+neighborhood $U$ such that
+\[
+      D\ne C,\quad D\text{ a periodic orbit image of the field}
+      \quad\Longrightarrow\quad D\cap U=\varnothing .
+\]
+The quantifier ranges over every such image. Isolation, hyperbolicity
+and nesting hold for the same selected curves.
+
+\reply{R27} The statement requires a monic integer polynomial $f$ of
+exact degree $d$ with $f(0)=f'(0)=0$. In odd degree we may require
+$f(x)=\lambda x^2+G(x)$ for a positive integer $\lambda$ and an
+odd polynomial $G$. The deductions \file{smale} and
+\file{with\_interiors} use the main theorem to exclude both power
+bounds and to give nesting by bounded interiors also for the
+radial examples.
+
+\smallskip
+The accompanying archive \file{Smale13-Lean.zip} has SHA-256 digest
+\begin{center}
+\file{51b3d19eb07d8cf0d2c68cebf31fac0d0dfaff57b7cc64e1d220b939e2e901f4}
+\end{center}
+It includes the statement, the proof sources, a self-contained
+export of \file{Smale13.Article.main} and instructions for checking
+it. Appendix~B gives the digest of the uncompressed export.
+There is no public deposit or persistent identifier for this
+private review copy.
+
+\smallskip
+We agree that the written argument needs separate scrutiny.
+Section~B.4 identifies the differences in the encoding of the
+square, the treatment of the lower crossings and the proof of
+hyperbolicity. The export proves Theorem~1.1. The transfer theorem
+in its full generality and the new coefficient estimates are
+justified in the article.
+
+\topic{Degrees and remaining questions}
+\reply{R28, M11} The table in \S1.2 uses
+$\mathcal D(x)=2^{(2^{(4^{x+6})})}$. The exponents at the two
+sufficient thresholds round to $26.64$ and $0.416$.
+The first eligible odd degree is $\mathcal D(46)+1$. For the
+odd-degree refinement the exponent exceeds six when
+$\log\log d>36\cdot 2^{106}$, about $208$ times the value of
+$\log\log d$ at the threshold.
+
+\reply{R29, M1} The classical construction works in both
+parities. Section~1 distinguishes the odd degrees used by Smale
+from the case of an odd function $f$, which remains open here.
+We give no upper bound at fixed degree or effective control of
+the required field coefficients or cycle spacing. The discussion
+of Ilyashenko and Panov separates their coefficient-dependent
+estimates from the question of a bound in the degree alone.
+
+\newpage
+\head{5}{Consequences, exposition and credits}
+\topic{The transfer theorem and bounds on real roots}
+\reply{R30} Theorem~1.2 states the transfer from a formula of cost
+$(S,R)$ to degree at most $15SR^3+3$, under the stated hypothesis
+on product arities. Section~1.2 explains how the number of grid
+halvings and the partition estimate lead to $\sqrt{\log\log d}$.
+We do not know whether that exponent is optimal.
+
+\reply{R31} Section~4.2 distinguishes three polynomial real-root
+bounds contradicted by the example. These are Koiran's Conjecture~3,
+Tavenas's bound polynomial in $kt2^r$ and Koiran's suggested
+bound for integer factors with sparse binary coefficients.
+The last uses a \emph{difference} of two integers with few binary
+ones. The ordinary bit lengths can be exponentially large.
+
+With $s=krt$ the number of monomials gives $2^n\le kt^r\le s^r$.
+Since $r\le\log n$, the root count here is at most
+$\exp(O(\log s\,\log\log s))$. Neither $2^{(\log s)^{1+c}}$ for
+$0<c<1$ nor $2^{s^{o(1)}}$ is ruled out. We state the implications
+of those bounds for the permanent and cite the average-case result
+of Briquel and B\"urgisser. The example in fact has just one
+rational root. We keep the corollary with the construction
+that proves it. No separate publication is proposed here.
+
+\topic{Reading the proof}
+\reply{R32, R33} The introduction gives the plan of the three parts
+and a diagram of the parameter choices. We expanded the matching
+calculation, the grid count, the flow approximations and the estimates
+on both branches. Definitions of the main objects are displayed.
+Figures~3, 4, 5 and~7 are new. Appendix~C lists the notation by
+construction, including separate symbols for the polynomial degree,
+crossing sensitivity, interval width and limiting action.
+
+\topic{Attribution and anonymity}
+\reply{R34} Section~1 quotes Smale's remark about the classical family.
+Section~5 distinguishes his account of McMullen's argument from our
+degree estimate. We added Eshkobilov, Kadyrov and Mamayusupov on
+the limits of separable replication, with the restriction to copies
+made explicit. Sections~3 and~4 identify the relevant lemmas and
+theorems of Claude's preprint and describe the changes needed for
+the formula. No running-time claim is used.
+
+The bibliography gives version identifiers for the Hexagon preprints
+and revision-specific links for the Lemmata and OpenAI sources.
+For the eight documents in question the article source records
+the URL and SHA-256 digest of the version used. A digest allows
+comparison but does not guarantee continued access.
+
+\reply{R35} This copy remains anonymous. Appendix~B discloses the role
+of OpenAI Codex. The identities and contributions of any responsible
+human authors would have to be provided separately to an editor.
+
+\end{document}

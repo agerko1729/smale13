@@ -1,4 +1,4 @@
-"""Build the two anonymous review archives in a new directory.
+"""Write the anonymous article, its two archives and the response in a new directory.
 
 Usage: python make_review.py NEW_DIRECTORY
 
@@ -18,7 +18,8 @@ import zipfile
 root = Path(__file__).resolve().parent
 out = Path(sys.argv[1]).resolve()
 out.mkdir(parents=True, exist_ok=False)
-paper = {"smale13.tex", "gaussian.pdf", "rectangle.pdf", "excursion.pdf", "contacts.pdf"}
+paper = {"smale13.tex", "gaussian.pdf", "rectangle.pdf", "grid.pdf", "tree.pdf",
+         "schedule.pdf", "excursion.pdf", "closed.pdf", "contacts.pdf"}
 libraries = {"aesop", "batteries", "Cli", "importGraph", "LeanSearchClient", "mathlib",
              "plausible", "proofwidgets", "Qq", "Lean4"}
 checkers = ["leanchecker", "lean4lean", "leanchecker-paranoid", "con-ron"]
@@ -53,7 +54,9 @@ def archive(name, members):
 
 
 dest = "Smale13-journal.pdf"
+response = "Smale13-response.pdf"
 shutil.copyfile(root / "paper/smale13.pdf", out / dest)
+shutil.copyfile(root / "review/response.pdf", out / response)
 archive("Smale13-journal.zip", {k: root / "paper" / k for k in paper})
 # Use the exact input list of the audited source build, excluding build directories.
 inputs = {}
@@ -87,6 +90,6 @@ inputs.update({x: root / x for x in extra})
 inputs["README.md"] = root / "REVIEW.md"
 archive("Smale13-Lean.zip", inputs)
 checks = []
-for key in (dest, "Smale13-journal.zip", "Smale13-Lean.zip"):
+for key in (dest, "Smale13-journal.zip", "Smale13-Lean.zip", response):
     checks.append(sha(out / key) + "  " + key)
 (out / "SHA256SUMS").write_bytes(("\n".join(checks) + "\n").encode())

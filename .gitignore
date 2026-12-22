@@ -7,6 +7,7 @@ __pycache__/
 *.out
 *.toc
 paper/*.log
+review/*.log
 formal/*-test/
 formal/checked/
 formal/exported/

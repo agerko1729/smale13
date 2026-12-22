@@ -1,4 +1,4 @@
-"""Embedded fonts for the four illustrations. Requires ReportLab."""
+"""Embedded fonts for the article illustrations. Requires ReportLab."""
 import os
 from pathlib import Path
 

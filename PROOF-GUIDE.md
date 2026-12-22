@@ -16,7 +16,7 @@ Pick a positive integer $n$. The scalar polynomial is
 $$
   P_n(X)=\sum_{a=0}^{2^n-1}(-1)^a4^{-a^2}X^a.
 $$
-After dividing $P_n(16^j)$ by $(-1)^j4^{j^2}$, the term at $a=j$ is one and the sum of the other terms in absolute value is at most $2/3$. The intermediate value theorem puts a root between successive samples. There are as many roots as the degree, so they are simple.
+At $0\le j\le 2^n-1$, divide $P_n(16^j)$ by $(-1)^j4^{j^2}$. The term at $a=j$ is one. The two signed tails each lie between $-1/4$ and zero, giving a margin of at least $1/2$. The intermediate value theorem puts a root between successive samples. There are as many roots as the degree, so they are simple.
 
 Using one motion for every monomial would give no growth advantage. What matters is the size of a formula that computes the polynomial using **unshared** sums and products. The exponents and scalar coefficients can be huge. We pay for the number of additions, multiplications and elementary motions, and track the cost of encoding the exponents separately.
 
@@ -27,7 +27,7 @@ Using one motion for every monomial would give no growth advantage. What matters
 3. **Make a return map oscillate.** For general fields, Section 5 uses differences of Lie brackets to multiply functions of a real variable. Each exponential flow is approximated by three flows with affine numerator and denominator. Angular pulses execute them successively on a thin annulus. Clearing denominators gives a single polynomial field of degree $O(SR^3)$. Each simple zero becomes a transverse hyperbolic return. For classical Liénard fields, Sections 6–7 achieve the same logarithmic degree bound using two lists of positive motions.
 4. **Choose the degree.** Each sufficiently large $n$ gives $2^n-1$ distinct cycles within a sufficient degree of $\exp(O(n/\sqrt{\log n}))$. Use $n$ proportional to $(\log d)\sqrt{\log\log d}$ with a sufficiently small constant. Exact degree is achieved by a time change in the first construction. In the Liénard construction, rational approximation and dilation give a monic integer primitive of the prescribed degree.
 
-The early stop in Section 4.2 keeps the formula shallow and gives the separate real-root counterexample. The alternative construction in the Lean project uses coordinate exchanges and interpolation of low-order Taylor coefficients. It proves the failure of every power bound by a different route.
+Stopping the grid reductions early in Section 4.2 gives a sum of products of sparse polynomials. Corollary 4.2 refutes Koiran's polynomial bound on the number of distinct real roots. The text identifies two other polynomial bounds it rules out and two superpolynomial estimates it leaves open. In fact the example has just one rational root. The alternative construction in the Lean project uses coordinate exchanges and interpolation of low-order Taylor coefficients. It proves the failure of every power bound for the cycle count by a different route.
 
 ## Why the classical case is difficult
 
@@ -59,4 +59,4 @@ The qualitative and quantitative statements are proved by different algebraic re
 
 ## Boundaries of the answer
 
-The lower bound is asymptotic. Even though the formal statement gives numerical degree thresholds, they are far beyond direct computation. No useful coefficient size, orbit spacing, stability margin or total cycle count is supplied.
+The lower bound is asymptotic. The proof supplies numerical degree thresholds, given in Section 1.2, far beyond direct computation. Theorem 1.2 and the scalar coefficient estimates in Section 4.2 are justified in the written proof. We have no effective size or separation estimates for the field coefficients and orbits, no estimate of stability margins, and no upper bound on the total number of cycles.

@@ -41,7 +41,7 @@ c.setFont("MathItalic",11)
 c.setStrokeColor(HexColor("#d4dce2"))
 c.setLineWidth(.6)
 c.line(*pos(0,0),*pos(1,0))
-for t, name in [(0,"0"),(1/6,"1/6"),(13/18,"d"),(1,"T")]:
+for t, name in [(0,"0"),(1/6,"1/6"),(13/18,"13/18"),(1,"T")]:
     x = pos(t,0)[0]
     c.line(x,16,x,137)
     c.drawCentredString(x,3,name)
