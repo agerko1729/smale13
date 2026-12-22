@@ -3,7 +3,7 @@
 [Smale's list, second version, Problem 13, pages 15–16](https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf#page=15)
 gives the degree as the maximum of the two total degrees. In the special case the degree of the monic primitive is odd and its constant term vanishes. There is no parity restriction on the lower terms. The [two question statements](../formal/Thirteen/Questions.lean) preserve that convention.
 
-The [version record](preprints.json) gives the exact retrieval URLs, sizes and SHA-256 hashes of eight documents cited from Hexagon, Lemmata and the OpenAI repository. The same URLs and hashes are in comments beside the corresponding bibliography entries in [the article source](../paper/smale13.tex). They identify the documents without redistributing them.
+The [version record](preprints.json) gives the exact retrieval URLs, sizes and SHA-256 hashes of eight documents cited from Hexagon, Lemmata and the OpenAI repository. The [article source](../paper/smale13.tex) includes seven of these records alongside the bibliography entries. The eighth identifies the OpenAI preprint on the exponential time hypothesis used in the separate [formal argument](../FORMAL-PROOF.md). The records identify all eight documents without redistributing them.
 
 ## Review of the agerko1729 repositories
 

@@ -1,11 +1,11 @@
-"""Write the anonymous article, its two archives, the reply and a combined package.
+"""Write the article, its two archives, the latest reply and a combined review package.
 
 Usage: python make_review.py NEW_DIRECTORY
 
 Run on the distributed project with Python 3.10 or later. This program
 uses an explicit file list and needs no TeX, Lean or network access.
 No Git metadata, compiled project files or machine-specific paths are
-included. The paper sources have no byline. Credits and licenses of
+included. The article has no byline and links to the public proof repository. Credits and licenses of
 earlier works are retained, including those in the Lean source files.
 """
 import hashlib
@@ -54,9 +54,9 @@ def archive(name, members):
 
 
 dest = "Smale13-journal.pdf"
-response = "Smale13-response-2.pdf"
+response = "Smale13-response-3.pdf"
 shutil.copyfile(root / "paper/smale13.pdf", out / dest)
-shutil.copyfile(root / "review/response-2.pdf", out / response)
+shutil.copyfile(root / "review/response-3.pdf", out / response)
 archive("Smale13-journal.zip", {k: root / "paper" / k for k in paper})
 # Use the exact input list of the audited source build, excluding build directories.
 inputs = {}
@@ -95,7 +95,7 @@ for key in (dest, "Smale13-journal.zip", "Smale13-Lean.zip", response):
 (out / "SHA256SUMS").write_bytes(("\n".join(checks) + "\n").encode())
 
 # Keep the proof with the manuscript when the review service accepts just one file.
-bundle = out / "Smale13-review-2.zip"
+bundle = out / "Smale13-review-3.zip"
 members = (dest, "Smale13-journal.zip", "Smale13-Lean.zip", response, "SHA256SUMS")
 with zipfile.ZipFile(bundle, "x") as w:
     for name in members:

@@ -43,29 +43,6 @@ in planar polynomial systems}
 \subjclass[2020]{Primary 34C07. Secondary 37C27, 12D10, 68Q17}
 \keywords{Limit cycles, Smale's thirteenth problem, Li\'enard equation,
 Hilbert number, arithmetic formulas, real roots}
-\ifdefined\Umathcode
-\else
-\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
-\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb R}}
-\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
-\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
-\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
-\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
-\DeclareUnicodeCharacter{2286}{\ensuremath{\subseteq}}
-\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb N}}
-\DeclareUnicodeCharacter{03B8}{\ensuremath{\theta}}
-\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
-\DeclareUnicodeCharacter{2209}{\ensuremath{\notin}}
-\DeclareUnicodeCharacter{1D9C}{\ensuremath{{}^{\rm c}}}
-\DeclareUnicodeCharacter{222A}{\ensuremath{\cup}}
-\DeclareUnicodeCharacter{2228}{\ensuremath{\vee}}
-\DeclareUnicodeCharacter{1DA0}{\ensuremath{{}^{\rm f}}}
-\DeclareUnicodeCharacter{1D4DD}{\ensuremath{\mathcal N}}
-\DeclareUnicodeCharacter{2124}{\ensuremath{\mathbb Z}}
-\DeclareUnicodeCharacter{2080}{\ensuremath{{}_{0}}}
-\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
-\fi
-
 \begin{document}
 \begin{abstract}
 For every sufficiently large degree $d$, planar polynomial fields
@@ -76,16 +53,18 @@ even part can be a positive multiple of $x^2$. This asymptotic
 lower bound rules out both power bounds discussed in Smale's
 thirteenth problem.
 
-We turn roots of short arithmetic formulas into cycles. A family of
-shallow formulas refutes the polynomial bound in Koiran's
-real $\tau$-conjecture. In the other direction, a cycle bound
-$\exp(O((\log d)^{2-\varepsilon}))$ for either class, for some
-$0<\varepsilon<1$, would rule out polynomial-size
-complex arithmetic circuits for the permanent. The classical construction uses two sequences of
-forward motions and matches two exponentially short intervals of
-return heights. Lean certifies the cycle lower bound by a different
-proof. The general transfers, quantitative sparse-product bounds
-and complexity corollary are outside that formal proof.
+We turn roots of short arithmetic formulas into cycles. Our
+starting point is a polynomial with $2^n-1$ simple positive
+roots and a formula with $\exp(O(n/\sqrt{\log n}))$ monomial
+leaves. For the classical system we match two exponentially
+short intervals of return heights.
+
+Shallow formulas for this family give counterexamples
+to Koiran's real $\tau$-conjecture. Conversely, an upper bound
+of $\exp(O((\log d)^{2-\varepsilon}))$ on the number of cycles
+in either class, for some $0<\varepsilon<1$, would rule out
+polynomial-size complex arithmetic circuits for the permanent.
+
 \end{abstract}
 
 \maketitle
@@ -228,25 +207,20 @@ optimality result for the method or for the growth of cycle counts.
 
 \medskip
 \noindent\textbf{Scale of the bound.}
-Section~\ref{sec:effective} gives explicit constants from the
-written proof. This table gives those from the separate Lean
-construction, with their scope explained in \S\ref{sec:formal}.
-Write $\mathcal D(x)=2^{(2^{(4^{x+6})})}$. The last column
-evaluates the exponent in \eqref{eq:count} at the indicated threshold.
+Section~\ref{sec:effective} gives the common sufficient threshold
+$d_0=\lceil\exp(2^{16416})\rceil$. The last column gives the
+exponent in \eqref{eq:count} at this threshold.
 \begin{center}
 \small
-\begin{tabular}{@{}lccc@{}}
-\textbf{Class} & \textbf{Constant} & \textbf{Threshold} & \textbf{Exponent}\\[2pt]
-Both classes in (1) and (2) & $2^{-41}$ & $\mathcal D(40)$ & $26.64$\\
-Extra condition for odd $d$ & $2^{-53}$ & $\mathcal D(46)$ & $0.416$
+\begin{tabular}{@{}lcc@{}}
+\textbf{Class} & \textbf{Constant $c$} & \textbf{Exponent at $d_0$}\\[2pt]
+Both classes in (1) and (2) & $2^{-11}$ & $0.0521$\\
+Extra condition for odd $d$ & $2^{-18}$ & $0.000407$
 \end{tabular}
 \end{center}
-Here $\log\log\mathcal D(x)=4^{x+6}\log2+\log\log2$.
-At the first eligible odd degree $\mathcal D(46)+1$, the exponent
-is about $0.416<1$ and the guaranteed lower bound is below $d$.
-With $c=2^{-53}$
-the exponent exceeds six only for $\log\log d>36\cdot 2^{106}$, about
-208 times $\log\log\mathcal D(46)$. These are sufficient thresholds.
+Both exponents are below one. For the exponent to exceed six
+one needs $\log\log d>36/c^2$. The significance of the bound
+is its growth for arbitrarily large $d$.
 
 \subsection{What the bound settles}\label{sec:history}
 In the second part of his sixteenth problem, Hilbert \cite{hilbert}
@@ -406,31 +380,35 @@ $d$, with $f'(0)=0$ and even part $\lambda x^2$,
 $\lambda>0$. This is the smallest of our three classes.
 
 \begin{corollary}\label{cor:permanent}
-If for some fixed $0<\varepsilon<1$ one has
+Suppose that for some fixed $0<\varepsilon<1$ and all
+sufficiently large $d$,
 \[
-                H_{\rm q}(d)\le \exp\big(O((\log d)^{2-\varepsilon})\big),
+              H_{\rm q}(d)\le \exp\big(O((\log d)^{2-\varepsilon})\big).
 \]
-then the permanent has no family of polynomial-size arithmetic
+Then the permanent has no family of polynomial-size arithmetic
 circuits over $\mathbb C$, even with arbitrary constants.
 In particular $\mathrm{VP}_{\mathbb C}\ne\mathrm{VNP}_{\mathbb C}$.
+
+More precisely, if the permanent has polynomial-size complex
+arithmetic circuits, then for some $\gamma>0$ and all large $d$,
+\[
+            H_{\rm q}(d)>
+               \exp\!\left(\gamma\left(\frac{\log d}{\log\log d}\right)^2\right).
+\]
+For every sufficiently large odd $d$, a field in this class of
+degree exactly $d$ has more nested hyperbolic cycles than the
+displayed bound.
 \end{corollary}
 
-An upper bound of the same form on $H(d)$ would suffice since
-$H_{\rm q}(d)\le H(d)$. The proof in \S\ref{sec:perproof}
+Since $H_{\rm q}(d)\le H(d)$, an upper bound of the same form
+on $H(d)$ would suffice. The proof in \S\ref{sec:perproof}
 uses a polynomial in $n$ variables of degree $n$ that becomes
-$P_n$ after a monomial substitution. It establishes neither
-an upper bound on cycles nor an unconditional circuit lower bound.
+$P_n$ after a monomial substitution. The argument gives no circuit
+lower bound from the cycle estimate with $\varepsilon=0$.
 
-\paragraph{Scope of the Lean proof.}
-Lean proves the statement of Theorem~\ref{thm:main} by a
-different argument. It also gives sparse-product counterexamples
-along a sequence of input lengths. The general transfers, the
-bounds for all large $n$ in Theorem~\ref{thm:sparse} and
-Corollary~\ref{cor:tau}, the coefficient bounds, the argument
-in \S\ref{sec:classical} and Appendix~\ref{sec:restricted}, and the
-conditional complexity result are proved in the text.
-Appendix~\ref{sec:formal} describes the scope of each check.
-Appendix~\ref{sec:listing} gives the entire statement file.
+\medskip
+\noindent\emph{Separate Lean proof of Theorem~\ref{thm:main}.}\enspace
+\url{https://github.com/agerko1729/smale13}
 
 \clearpage
 \part{A short formula with many roots}
@@ -1237,11 +1215,14 @@ lower bound against polynomial-size depth-four circuits for the
 permanent with integer constants of polynomial bit length.
 The circuit lower bound now holds unconditionally in characteristic
 zero with arbitrary constants by Limaye, Srinivasan and Tavenas
-\cite[Corollary~4]{lst}. Their iterated matrix product entry
+\cite[J. ACM version, Corollary~4]{lst}. Their iterated matrix product entry
 is a projection of the permanent. In its layered path graph,
 add an edge of weight one from sink to source and unit loops
 at internal vertices. A cycle cover picks a path and loops
-at the unused vertices.
+at the unused vertices. For $n\times n$ matrices and
+$\lfloor\sqrt{\log n}\rfloor$ factors the lower bound at fixed
+depth is superpolynomial in $n$ and the graph has polynomially
+many vertices.
 
 Neither of Koiran's two weaker real-root bounds is refuted here.
 Smale's Problem~4 \cite{smale} concerns \emph{integer} roots
@@ -1428,16 +1409,24 @@ general fields in degree $\exp(O(\sqrt n\log n))$. For the
 more restrictive claim, take $h=\lceil\sqrt n\rceil$ in
 Proposition~\ref{prop:lienard-transfer}, using the actual bit
 bound in place of $n$ there. The improved estimate gives
-$\log(m+J)=O(\sqrt n\log n)$. Choose the first odd $d$
-above $C_A(m+J)^{76}+3$. Then $\log d=O(\sqrt n\log n)$ and
-$H_{\rm q}(d)\ge 2^n-1$. But
-$(\sqrt n\log n)^{2-\varepsilon}=o(n)$, contradicting the
-assumed upper bound.
-\end{proof}
+$\log(m+J)=O(\sqrt n\log n)$. Thus for some $A\ge1$ and all large
+$n$, the sufficient threshold for odd degrees, $C_A(m+J)^{76}+3$,
+is at most $\exp(A\sqrt n\log n)$.
 
-Both product layers matter. In particular, the bottom layer
-controls the size of the substituted exponents. The argument
-gives no conclusion at $\varepsilon=0$.
+Given $d$, put $v=\log d$ and
+$n=\lfloor(v/(4A\log v))^2\rfloor$. For large $d$ we have
+$\log n\le2\log v$ and $A\sqrt n\log n\le v/2$. The threshold
+is therefore at most $\sqrt d$. Take the largest odd degree at
+most $d$ in Proposition~\ref{prop:lienard-transfer}. It gives
+$2^n-1$ nested hyperbolic cycles, and for all large $d$
+\[
+       \log(2^n-1)>(n-1)\log 2\ge
+              \frac{\log 2}{32A^2}\left(\frac{v}{\log v}\right)^2.
+\]
+This proves the conditional lower bound. Since
+$v^{2-\varepsilon}=o((v/\log v)^2)$, it also proves the first
+implication.
+\end{proof}
 
 \clearpage
 \part{Planar polynomial fields}
@@ -1451,10 +1440,14 @@ as the first return of a planar polynomial field. The number of
 scalar motions controls the degree of the field, even when a
 monomial at a leaf of the formula has a very large exponent.
 
-For Pugh's scalar problem, Lins Neto \cite[Theorem~2 and \S3]{linsneto}
-obtained arbitrarily many isolated closed solutions by perturbing a
-quadratic equation with a cubic term whose coefficient changes sign.
-A positive cubic coefficient allows at most three closed solutions.
+For Pugh's scalar problem, Lins Neto \cite[\S3]{linsneto}
+obtained arbitrarily many isolated closed solutions by perturbing
+a quadratic equation with a cubic term whose coefficient changes sign.
+With a strictly positive cubic coefficient there are at most three
+closed solutions \cite[Theorem~2]{linsneto}. For periodic
+coefficients Gasull \cite[Theorem~4.2]{gasull} attributes this
+bound to Pliss.
+
 Smale \cite[Problem~13, p.~16 of the second version]{smale}
 sketches McMullen's approach via the Lie algebra of polynomial
 vector fields on the line. This suggests using brackets to prescribe
@@ -2059,11 +2052,13 @@ length $l$ with $\alpha_0=1$, $\gamma_0=0$ and
     \sum_{j=0}^{l-1}(\alpha_j-\gamma_j)j^i=0
                     \qquad(0\le i\le s).
 \end{equation}
-For $i=0$ use the constant weight one. This is the classical
-counting argument of Bloch and P\'olya \cite{bloch}, also discussed
-by Borwein and Mossinghoff \cite[\S1]{moss}. In polynomial language,
+For $i=0$ use weight one. The positions of the ones, after
+removing shared positions, solve the Prouhet--Tarry--Escott
+problem, as in the doubling construction
+\cite[\S5.1, Theorem~6]{allouche}. Equivalently
 $\sum_j(\alpha_j-\gamma_j)X^j$ vanishes to order at least $s+1$
-at one.
+at one. We use the count of Bloch and P\'olya \cite{bloch},
+discussed also in \cite[\S1]{moss}.
 
 Set $a=\lceil\log_2(2s+2)\rceil$ and $b_s^*=4(s+1)^2a$.
 Among lists of length $b_s^*$ the number of possible vectors of sums
@@ -2621,7 +2616,8 @@ Since $r(T,T)=0$, integration gives
 \]
 In $z(t_*,s)-s=\int_{t_*}^T M_k\mu/r\,\dd t$ use the
 square-root bound for $0<T-t\le\mu$ and the linear bound elsewhere.
-Since $1-t_*\le T-t_*\le 1+\delta$, for large $k$ this gives
+Since $1-t_*\le T-t_*\le1+\delta$ and $M_k\mu=k^{-m}$
+by \eqref{eq:excursion-scales}, for large $k$ this gives
 \[
   0\le z(t_*,s)-s
     \le M_k\mu\left(\sqrt{2}+\frac1c\log\frac{T-t_*}{\mu}\right)
@@ -3286,13 +3282,11 @@ has integer coefficients with the required signs and zeros.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:lienard-transfer}]
-Use the pair of words constructed in Lemma~\ref{lem:words},
-with the explicit $J,m$ computed there. The degree
-$D=4(m+3)J+11$ is odd. Lemma~\ref{lem:realization} gives the
-cycles in degree $D$, and Lemma~\ref{lem:integer} retains them
-for every prescribed $d\ge D+1$. For the extra condition in
-odd degree, use Proposition~\ref{prop:restricted} below with
-$D=d-2$ and again apply Lemma~\ref{lem:integer}.
+With the $J,m$ of Lemma~\ref{lem:words}, apply
+Lemma~\ref{lem:realization} at the odd degree $D=4(m+3)J+11$.
+Lemma~\ref{lem:integer} retains the cycles at any $d>D$.
+For the extra condition use Proposition~\ref{prop:restricted}
+at $D=d-2$ and again apply Lemma~\ref{lem:integer}.
 \end{proof}
 
 For the formula of Lemma~\ref{lem:formula} take $h=\lceil\sqrt n\rceil$.
@@ -3309,14 +3303,12 @@ $P_+'+P_-'=0$, incompatible with \eqref{eq:profile-hyp}.
 Appendix~\ref{sec:restricted} uses one even term to overcome
 this obstruction.
 
-\subsection{A computable bound on height}\label{sec:heights}
-We have no estimate for the size of the coefficients produced
-by the dilation \eqref{eq:integer}. Still, for each degree covered
-by \S\ref{sec:effective}, one can compute a bound on the height
-$\max_j|f_j|$ needed to achieve the stated count. Search over
-admissible integer $f$, counts $N$ and the certificates below.
-Test $N>d^{c\sqrt{\log\log d}}$ by refining rational bounds.
-Run the searches in parallel so that equality never stalls them.
+\subsection{Bounding the coefficient height by search}\label{sec:heights}
+The dilation \eqref{eq:integer} gives no estimate of the
+height $\max_j|f_j|$. For a degree covered by \S\ref{sec:effective},
+search over admissible integer $f$, counts $N$ and the certificates
+below. Test $N>d^{c\sqrt{\log\log d}}$ by refining rational
+bounds. Run the searches in parallel so equality never stalls them.
 
 Use $N$ disjoint closed rational intervals of initial ordinates
 $s<0$. Adjoin $\dot z=-f'(x)$ with initial state $(0,s,0)$.
@@ -3349,9 +3341,10 @@ test is open, since it requires $x\ne0$ or the specified strict
 sign. Approximate the continuous time derivative of the flow
 uniformly by rational polynomials and integrate in time. The
 residual and tube radius can thus be made arbitrarily small
-at fixed box, $L$ and $T$. The search terminates. The height
-of its first witness gives a bound with no useful growth
-estimate.
+at fixed box, $L$ and $T$. Theorem~\ref{thm:main} and \S\ref{sec:effective}
+ensure the search halts. The first witness gives a computable
+upper bound on the least possible height. We cannot guarantee
+minimality or estimate the bound's growth or the running time.
 
 \clearpage
 \appendix
@@ -3847,7 +3840,7 @@ Theorem~\ref{thm:main}.
 
 \newpage
 
-\subsection{Explicit constants in the written proof}\label{sec:effective}
+\subsection{Explicit constants}\label{sec:effective}
 
 In both parts of Theorem~\ref{thm:main} we may take
 \[
@@ -3855,13 +3848,12 @@ In both parts of Theorem~\ref{thm:main} we may take
                     \qquad c=2^{-11}.
 \]
 With the extra condition on the even part we may take the same
-$d_0$ and $c=2^{-18}$. At this threshold the two exponents in
-\eqref{eq:count} are about $0.0521$ and $0.000407$. These estimates follow from the written
-constructions. The constants from the formal proof are given
-separately in Section~\ref{sec:scale}.
+$d_0$ and $c=2^{-18}$. Section~\ref{sec:scale} shows how large the exponents are at $d_0$.
 
 \emph{Formula and words.}
-Take $n\ge2^{16384}$. Then $g\ge2^{4096}$ and $\log n<8\log g$.
+Take $n\ge2^{16384}$. The grid side $2^{4096}$ is admissible in
+\S2.2, so $g\ge2^{4096}$. The next side $g^2$ is too large,
+giving $\log n<8\log g$.
 The estimate following \eqref{eq:sumcost}, with $\xi_\ell<3$,
 gives
 \[
@@ -3924,7 +3916,10 @@ and $\|t^{5/2}(1-t)\|_{C^1[0,1]}\le4$ give
 \[
            \|h_{1,e}-b_e\|_{C^1[0,1]}\le2^{43}K^{-14}<\eta/4 .
 \]
-Thus $|h_{1,e}|<0.45$. Using $\|b_e'\|_\infty\le32/\eta$
+Since $\eta=K^{-12}$, the last inequality is equivalent to
+$K>2^{45/2}$. This Bernstein error estimate imposes the largest
+absolute threshold among the contact, bump and action estimates. We use $K_*=2^{40}$.
+In particular $|h_{1,e}|<0.45$. Using $\|b_e'\|_\infty\le32/\eta$
 in \eqref{eq:restricted-profiles} gives bounds $\eta$ and
 $2^{12}K^4$, respectively, in \eqref{eq:bump-bounds}.
 Each depth estimate in Lemma~\ref{lem:restricted-signs} therefore
@@ -3967,323 +3962,6 @@ fixed degree. These bounds give no estimate of coefficient heights.
 
 \clearpage
 
-\section{The formal theorem and its interpretation}\label{sec:formal}
-
-The file \code{ArticleStatement.lean} imports only Mathlib.
-Here we give its complete statement in mathematical notation,
-including the definitions of the terms that enter the count.
-The name of the proposition is \code{Smale13.Article.Statement}.
-Its proof is \code{Smale13.Article.main} in \code{Article.lean}.
-
-\subsection{Orbits and returns}
-Identify \code{Plane} with $\R^2$ and write $\xi(y)=(0,y)$.
-Let $F\colon\R^2\to\R^2$ be a vector field. Use subscripts $0,1$
-for the two coordinates, as in the source.
-
-\smallskip
-\noindent\code{Orbit}$(F,C)$ means that $C=z(\R)$ for a differentiable
-$z\colon\R\to\R^2$ with $z'(t)=F(z(t))$ at every $t$, with
-$z(t)\ne z(0)$ for some $t$, and with a period $T>0$.
-
-\smallskip
-\noindent\code{Cycle}$(F,C)$ requires \code{Orbit}$(F,C)$ and
-an open set $U\supseteq C$ such that
-\[
-   \forall D\subseteq\R^2,\qquad
-   \bigl(\text{\code{Orbit}}(F,D)\ \land\ D\ne C\bigr)
-   \ \Longrightarrow\ D\cap U=\varnothing .
-\]
-Here $D$ ranges over \emph{all} periodic orbit images of $F$,
-including any outside the selected family.
-
-\smallskip
-\noindent\code{Returns}$(F,y,s)$ requires $y,s<0$,
-$F_0(\xi(y))\ne0$ and $F_0(\xi(s))\ne0$. There must exist $T>0$
-and $z\colon\R\to\R^2$ satisfying
-\[
-\begin{aligned}
- z(0)&=\xi(y),\qquad z(T)=\xi(s),\\
- z'(t)&=F(z(t)) &&(0\le t\le T),\\
- z_0(t)&\ne0\ \text{or}\ z_1(t)>0 &&(0<t<T).
-\end{aligned}
-\]
-The last clause excludes an earlier meeting with the closed
-negative vertical ray.
-
-\smallskip
-\noindent\code{Hyperbolic}$(F,C)$ requires \code{Cycle}$(F,C)$
-and some $y\in\R$, $P\colon\R\to\R$ and $a\in\R$ such that
-\[
-     \xi(y)\in C,\quad P(y)=y,\quad P'(y)=a,\quad a>0,\quad
-     a\ne1.
-\]
-It also requires \code{Returns}$(F,s,P(s))$ for every $s$ in
-a neighborhood of $y$.
-
-\subsection{Nesting and the count}
-Index the curves $C_i$ by $0\le i<N$, outermost first.
-In \code{Radial}$(C)$ there exist functions $r_i\colon\R\to\R$
-continuous and positive on $[0,2\pi]$, with $r_i(0)=r_i(2\pi)$,
-such that
-\[
- C_i=\{r_i(\theta)(\sin\theta,-\cos\theta):0\le\theta\le2\pi\}.
-\]
-For $i<j$ one requires $r_i(\theta)>r_j(\theta)$ throughout the interval.
-
-Write $K_C(x)$ for the connected component of $\R^2\setminus C$
-containing $x$. Let
-\[
-  \text{\code{Inside}}(C)=\{x\notin C: K_C(x)\text{ is bounded}\}.
-\]
-In \code{Enclosed}$(C)$ we require
-\[
-\begin{aligned}
- &0\in \text{\code{Inside}}(C_i),\qquad
- K_{C_i}(0)=\text{\code{Inside}}(C_i) &&\text{for all }i,\\
- &C_j\cup\text{\code{Inside}}(C_j)\subseteq\text{\code{Inside}}(C_i)
-     &&\text{for }i<j .
-\end{aligned}
-\]
-The same family of curves carries the return, isolation and nesting
-conditions in each of the following two predicates.
-
-\smallskip
-\noindent\code{Planar}$(d,b)$ asserts the existence of two real
-polynomials in two variables, each of total degree $d$, defining
-a field $F$. There must be a natural number $N>b$ and an injective
-family $C$ of $N$ sets with \code{Hyperbolic}$(F,C_i)$ for every
-$i$ and \code{Radial}$(C)$.
-
-\smallskip
-\noindent\code{Lienard}$(d,b,f)$ asserts that $f$ is a monic real
-polynomial of degree $d$, $f(0)=0$, its linear coefficient is zero,
-and every coefficient is an integer. For its field $F$
-in \eqref{eq:model} there must be a natural number $N>b$ and an
-injective family $C$ of $N$ sets with \code{Hyperbolic}$(F,C_i)$
-for every $i$ and \code{Enclosed}$(C)$.
-
-\subsection{The proposition}
-Write $f_j=[x^j]f$. In the following display $f$ ranges over real
-polynomials and $d_0,d,j$ over natural numbers. The proposition
-\code{Smale13.Article.Statement} is
-\[
-\begin{gathered}
- \exists c\in\R,\ c>0,\quad \exists d_0\ge1,\quad \forall d\ge d_0,\\
- \text{with } b=d^{c\sqrt{\log\log d}},\\[2pt]
- \text{\code{Planar}}(d,b)\ \land\
- \bigl(\exists f,\ \text{\code{Lienard}}(d,b,f)\bigr)\\
- {}\land\ \bigl(d\text{ odd}\ \Longrightarrow\
- \exists f,\ \text{\code{Lienard}}(d,b,f)\ \land\ f_2>0\
- \land\ \forall j\text{ even},\ j\ne2\Rightarrow f_j=0\bigr).
-\end{gathered}
-\]
-The last clause makes the only even term $\lambda x^2$ with
-$\lambda$ a positive integer. Appendix~\ref{sec:listing} reproduces
-\code{formal/ArticleStatement.lean} verbatim. All its imports
-are from Mathlib.
-
-\paragraph{Which numerical bounds were checked?}
-The type of \code{Smale13.Article.main} is the existential
-statement above. Its proof takes $c=2^{-53}$ and
-$d_0=\max(1,\mathcal D(46))$. The single-theorem export also
-contains the lemmas that give $2^{-41}$ and $\mathcal D(40)$
-for the first two conclusions. Here is how to read them.
-
-In \code{Thirteen/Clique/Result.lean}, \code{Robust.grid\_bound}
-and \code{Classic.grid\_bound} each give $N>d^{2^{x-34}}$ for
-$x\ge40$ and $d\ge\mathcal D(x)$. Given $d\ge\mathcal D(40)$,
-\code{Clique.bound\_degree} with $a=34$ and $v=40$ supplies
-such an $x$ with
-\[
-                 d^{\sqrt{\log\log d}/2^{41}}\le d^{2^{x-34}} .
-\]
-For the odd-degree clause, \code{Classic.OneEven.grid\_bound}
-uses $x\ge46$ and the exponent $2^{x-46}$. Take $a=v=46$
-to get the denominator $2^{53}$. All three bounds give
-hyperbolic returns and the indicated nesting on the same orbits.
-The exported proof also invokes \code{Universal.planar\_isolation}
-and \code{Universal.lienard\_isolation}. A larger export includes
-\code{Smale13.estimates} and the three \code{grid\_growth}
-corollaries. These four statements are outside the single-theorem
-export.
-
-In \code{Article/Consequences.lean}, \code{smale} deduces the
-failure of both universal power bounds from \code{main}, and
-\code{with\_interiors} also imposes \code{Enclosed} on the radial
-family. For the latter deduction, divide the distance to the origin
-by the graph radius on the same ray. The quotient extends continuously
-by zero at the origin. Its strict sublevel set at one is the unique
-bounded component of the complement (\code{Article/Nesting.lean}).
-
-\subsection{How the formal proof works}
-
-\paragraph{From signs to two lists of motions.}
-The files in this subsection are in \code{formal/Thirteen}.
-The proof uses the partition identity and the grid recursion.
-In place of \eqref{eq:square}, \code{Graph} uses Fourier
-convolution to encode integer squaring \cite{cooley,schoenhage}.
-In \code{Graph/Gaussian.lean}, let $T_0$ count all Boolean
-assignments to the wires. At an integer sample $s$ multiply
-the sum by $(-1)^s\exp(T_0(1-s^2))$. Each valid encoding of $a$
-now contributes $(-1)^{s+a}\exp(T_0(1-(a-s)^2))$.
-At least one encodes $a=s$, giving $e^{T_0}>T_0$,
-and every term with $a\ne s$ has magnitude at most one.
-In \code{Clique/Apply.lean} the planar construction transfers
-the resulting strict alternating signs to a one-turn displacement.
-The classical construction transfers them to the difference of
-two lists of forward motions. The remaining difficulty is to
-compare the two upper crossings at exactly equal lower crossings.
-
-\paragraph{Comparing finite differences.}
-On one side, let $L,N$ be the lower graphs for turn positions
-$S<T$ in the coordinate $t=x^2/2$, and write $P$ for the profile.
-On $0<t<S$ put $D=L-N$, $R=P-N$ and $A(t)=\int_0^t P'N'$.
-Both gaps are positive. In \code{Tuning/Chord.lean} the identity
-\[
-        (\mu\log D+\mu\log R-A)'=\frac{\mu}{R}D'
-\]
-bounds the error in recovering $-\mu\log D(0)$ from $A(S)$.
-The turns have positions $b+\rho s$, where $s$ is the label,
-$\rho=h^{2m+4}$, $\mu=h^{4m+7}$ and $h\downarrow0$ in the
-formal proof. Write $\ell(s)$ for the lower crossing at label $s$.
-Along an admissible parameter path, for fixed
-$a<s<z$, \code{Tuning/Ratio.lean} gives
-\[
-         \frac{\mu}{\rho}\log
-         \frac{\ell(s)-\ell(z)}{\ell(a)-\ell(z)}
-              \longrightarrow a-s .
-\]
-The common slope one of the limiting profiles at $b$ gives the
-same limit on both sides.
-
-\paragraph{Two applications of the intermediate value theorem.}
-The first test is $\ell_+(z)-\ell_-(z)$. It is strictly increasing
-in one tuning parameter and has opposite signs on the corresponding
-faces of a rectangle. Its unique zero varies continuously with the
-other parameter. On this graph the second test compares the logarithms
-of the two positive differences $\ell_\pm(a)-\ell_\pm(z)$.
-The action estimates give opposite signs at the two ends.
-A zero thus matches both lower crossings at $a$ as well as at $z$.
-The ratio limit and monotonicity imply that matching the lower
-crossing at any interior sample changes its label by $o(1)$.
-Hence the upper comparisons retain their strict signs. See
-\code{Tuning/Rectangle.lean}, \code{Calibration.lean} and
-\code{Mate.lean} in that directory. For the restricted even part,
-\code{OneEven/Crest.lean} gives the ratio limit for the new
-profiles and \code{OneEven/Board.lean} uses the same two tests. This is how Lean replaces the derivative
-comparison and Brouwer argument of \S\ref{sec:classical}.
-
-\paragraph{Simple returns and isolation.}
-Add a small constant drift to the planar scalar velocity, or
-a term $p x^3$ to the classical primitive. Both perturbations
-preserve the sample signs for small $p$. The return displacement
-changes by at least $K|p-p'|$ in absolute value, uniformly on
-the input interval, for some $K>0$. For the cubic perturbation
-this follows from the positive parameter derivative in
-\code{Variation/Cubic.lean}. At an input giving a degenerate zero
-there is at most one such parameter. As a function of these inputs
-the parameter has derivative zero relative to their set, by the
-separation estimate. Its image has measure zero
-(\code{Robust/Sard.lean}). A parameter outside that image gives
-simple fixed points between successive samples.
-\code{Integral/Main.lean} preserves the returns under rational
-approximation, addition of the leading term and dilation.
-
-Finally, every periodic orbit meeting a sufficiently small open
-neighborhood of a selected orbit must cross a short transverse
-interval near its fixed point. All crossings there have the same
-orientation. Along a transverse interval, crossings of a simple
-closed curve alternate in orientation, so there is at most one.
-Shrinking the initial interval keeps the return inside the
-transverse interval. Such a crossing must then be a fixed point,
-and simplicity makes that fixed point locally unique. This is
-the argument of \code{Universal/Tracking.lean} and
-\code{Universal/Isolation.lean}.
-
-\subsection{Dependencies, checks and scope}
-
-The anonymous archive \code{Smale13-Lean.zip} contains
-the project sources, a compressed proof of \code{Smale13.Article.main},
-the build instructions and the local check reports. No public
-archive DOI is assigned. The SHA-256 digest of the ZIP is
-\begin{center}
-\code{51b3d19eb07d8cf0d2c68cebf31fac0d0dfaff57b7cc64e1d220b939e2e901f4}
-\end{center}
-The toolchain is \code{leanprover/lean4:v4.35.0}. The principal
-source revisions are
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-Lean \cite{lean} & \code{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}\\
-Mathlib \cite{mathlib} & \code{56a005855ea17e0b0958f73ec801ae140b0a1679}\\
-Project of \cite{sextic} & \code{18650d019705695280f5e73edd4829f3880f2acf}
-\end{tabular}
-\end{center}
-The last project supplied 53 unmodified modules, including code
-adapted there from Gerko's uniform-finiteness and \emph{TwoNests}
-projects. The archive preserves their license and credits.
-\code{lake-manifest.json} records the other library revisions.
-
-\paragraph{The archived proof.}
-After decompression, \code{proof/Article.ndjson.xz} has
-$444\,568\,240$ bytes and SHA-256 digest
-\begin{center}
-\code{a22b72ba856235834e0135f39ff098006b3985e2dfd87890a79b8df4026e35cc}
-\end{center}
-Exporting the statement without any project proofs gave the
-same first $76\,946\,317$ bytes. The theorem has exactly that
-statement as its type. The only axioms in the export are
-\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-There is no reliance on \code{native\_decide}.
-
-Four programs accepted the same export. The file
-\code{verification/article/report.txt} records their local
-elapsed times, excluding compilation. These were $150.4$ seconds for \code{leanchecker}, $158.2$ for
-\code{lean4lean} \cite{carneiro}, $139.2$ for
-\code{leanchecker-paranoid} and $12.9$ for \code{con-ron}.
-Some implementations share code. All four rejected a copy
-with only the proof of \code{main} replaced by an ill-typed term.
-To repeat the basic check with the pinned toolchain, decompress
-the file and run \code{leanchecker --from-export Article.ndjson}.
-
-\paragraph{Separate checks.}
-A second export extends the first with the two deductions
-\code{smale} and \code{with\_interiors}. The file
-\code{verification/consequences.txt} records its acceptance
-by all four programs. A third export with
-32 targets, also accepted by all four programs, is outside
-the ZIP. It includes the growth corollaries
-and \code{Smale13.outgrows\_powers}. The latter proof uses
-coordinate exchanges and interpolation adapted from OpenAI
-\cite[\S\S2--4]{eth} in place of the partition identity.
-Neither construction assumes a complexity result from
-\cite{claude,eth}.
-
-That larger export includes \code{Thirteen.Tau.integer\_counterexamples},
-which refutes a polynomial bound by counting distinct positive
-roots for integer factors. In \code{Thirteen.Gaussian}, \code{simple}
-proves simplicity for the cleared $P_n$ for every $n>0$.
-\code{explicit\_gaussian} gives a sparse representation of a
-positive multiple for a sequence of $n$. The estimates for all sufficiently large $n$
-in Theorem~\ref{thm:sparse} and the coefficient bounds of
-\S\ref{sec:tau} go beyond those statements.
-
-The archived proof certifies Theorem~\ref{thm:main} by the
-route described above. The general transfers
-(Theorem~\ref{lem:planar} and Proposition~\ref{prop:lienard-transfer}),
-Lemma~\ref{lem:moments}, Corollaries~\ref{cor:allroots}
-and~\ref{cor:permanent}, and the discussion of effectivity in \S\ref{sec:heights} and
-\S\ref{sec:effective} are justified in the text. The checks
-do not certify these results or the specific arguments of
-\S\ref{sec:classical} and Appendix~\ref{sec:restricted}.
-The article source records the digests of the versioned preprints
-and notes cited from Hexagon, Lemmata and the OpenAI repository.
-
-\subsection*{Use of artificial intelligence}
-OpenAI Codex was used to develop the mathematical arguments,
-write and check the Lean proofs, review the literature and prepare
-the manuscript.
-
-\clearpage
 \section{Guide to the notation}\label{sec:notation}
 
 The grid is built starting at stage zero. Reading the formula from the
@@ -4294,7 +3972,7 @@ before the integer dilation in \eqref{eq:integer}.
 \medskip
 \begingroup
 \small
-\renewcommand{\arraystretch}{1.21}
+\renewcommand{\arraystretch}{1.15}
 \noindent
 \begin{tabular}{@{}p{.264\linewidth}@{\hspace{.018\linewidth}}p{.70\linewidth}@{}}
 \multicolumn{2}{@{}l}{\textbf{The formula}\quad
@@ -4328,139 +4006,22 @@ $e\in\Theta,\ \Xi_k,\ \Xi$ & Tuning parameters, matching map and its limit.\\
 $\phi_k,\ \Delta_k,\ \Pi$ & Change of label, failure of closure and first-return map.\\
 $r_0,\ r_A,\ \nu_A,\ K,\ \eta$ & Contact orders in \S7 and A, contact count in A, size parameter and minimum bump half-width.\\
 $\lambda_k,\ \Lambda,\ \lambda$ & Rescaling to a monic primitive, integer dilation and final quadratic coefficient.\\
-$\mathcal D(x)$ in \S\ref{sec:scale} & Degree threshold from the formal construction.
+$d_0,\ c$ in \S\ref{sec:scale} & Sufficient degree threshold and constant in \eqref{eq:count}.
 \end{tabular}
 \endgroup
 
-\clearpage
-\section{The complete Lean statement}\label{sec:listing}
-The two blocks below reproduce \code{ArticleStatement.lean}, with a
-page break at the blank line between \code{Inside} and \code{Enclosed}.
-The SHA-256 digest of the UTF-8 source file is
-\begin{center}
-\code{a507f3258d630dcb5943bba50dfd42b28eea2e035dfa136bf163c831272d3968}
-\end{center}
-\begingroup
-\ifdefined\Umathcode
-\catcode"2192=\active \def→{\ensuremath{\to}}
-\catcode"211D=\active \defℝ{\ensuremath{\mathbb R}}
-\catcode"2203=\active \def∃{\ensuremath{\exists}}
-\catcode"2200=\active \def∀{\ensuremath{\forall}}
-\catcode"2227=\active \def∧{\ensuremath{\wedge}}
-\catcode"2260=\active \def≠{\ensuremath{\ne}}
-\catcode"2286=\active \def⊆{\ensuremath{\subseteq}}
-\catcode"2115=\active \defℕ{\ensuremath{\mathbb N}}
-\catcode"03B8=\active \defθ{\ensuremath{\theta}}
-\catcode"2208=\active \def∈{\ensuremath{\in}}
-\catcode"2209=\active \def∉{\ensuremath{\notin}}
-\catcode"1D9C=\active \defᶜ{\ensuremath{{}^{\rm c}}}
-\catcode"222A=\active \def∪{\ensuremath{\cup}}
-\catcode"2228=\active \def∨{\ensuremath{\vee}}
-\catcode"1DA0=\active \defᶠ{\ensuremath{{}^{\rm f}}}
-\catcode"1D4DD=\active \def𝓝{\ensuremath{\mathcal N}}
-\catcode"2124=\active \defℤ{\ensuremath{\mathbb Z}}
-\catcode"2080=\active \def₀{\ensuremath{{}_{0}}}
-\catcode"2264=\active \def≤{\ensuremath{\le}}
-\fi
-\def\baselinestretch{1}\fontsize{9}{12}\selectfont
-\begin{verbatim}
-module
-public import Mathlib.Algebra.MvPolynomial.Degrees
-public import Mathlib.Algebra.Polynomial.Monic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Topology.Connected.Basic
-
-/-!
-Complete statement of Theorem 1.1 using only Mathlib. The three conclusions
-have a common exponent constant and threshold. In each conclusion the
-same family of curves has the return, isolation and nesting properties.
--/
-
-@[expose] public section
-noncomputable section
-namespace Smale13.Article
-
-open Set Filter Topology
-
-abbrev Plane := Fin 2 → ℝ
-
-/-- The image of a nonconstant periodic solution of the autonomous equation. -/
-def Orbit (F : Plane → Plane) (C : Set Plane) : Prop :=
-  ∃ z : ℝ → Plane, (∀ t, HasDerivAt z (F (z t)) t) ∧
-    (∃ t, z t ≠ z 0) ∧ (∃ T : ℝ, 0 < T ∧ ∀ t, z (t + T) = z t) ∧ Set.range z = C
-
-/-- No other periodic orbit meets the neighborhood. -/
-def Cycle (F : Plane → Plane) (C : Set Plane) : Prop :=
-  Orbit F C ∧ ∃ U : Set Plane, IsOpen U ∧ C ⊆ U ∧
-    ∀ D, Orbit F D → D ≠ C → Disjoint D U
-
-/-- The cycles are positive radial graphs over one turn, strictly ordered on
-every ray. The index order is from the outermost to the innermost. -/
-def Radial {N : ℕ} (C : Fin N → Set Plane) : Prop :=
-  ∃ r : Fin N → ℝ → ℝ,
-    (∀ i, ContinuousOn (r i) (Icc 0 (2*Real.pi)) ∧ r i 0 = r i (2*Real.pi) ∧
-      (∀ θ ∈ Icc 0 (2*Real.pi), 0 < r i θ) ∧
-      C i = (fun θ => ![r i θ * Real.sin θ, -(r i θ * Real.cos θ)]) '' Icc 0 (2*Real.pi)) ∧
-    ∀ θ ∈ Icc 0 (2*Real.pi), StrictAnti (fun i => r i θ)
-
-/-- Union of the bounded components of the complement. -/
-def Inside (C : Set Plane) : Set Plane :=
-  {x | x ∉ C ∧ Bornology.IsBounded (connectedComponentIn Cᶜ x)}
-\end{verbatim}
-\newpage
-\begin{verbatim}
-/-- Each curve has one bounded complementary component containing the origin.
-The curves and their interiors are strictly nested, outermost first. -/
-def Enclosed {N : ℕ} (C : Fin N → Set Plane) : Prop :=
-  (∀ i, 0 ∈ Inside (C i) ∧ connectedComponentIn (C i)ᶜ 0 = Inside (C i)) ∧
-  (∀ i j, i < j → C j ∪ Inside (C j) ⊆ Inside (C i))
-
-/-- A first return to the negative vertical ray. The last clause
-excludes a return at any intermediate time. -/
-def Returns (F : Plane → Plane) (y s : ℝ) : Prop :=
-  y < 0 ∧ s < 0 ∧ F ![0, y] 0 ≠ 0 ∧ F ![0, s] 0 ≠ 0 ∧
-  ∃ T : ℝ, ∃ z : ℝ → Plane, 0 < T ∧ z 0 = ![0, y] ∧ z T = ![0, s] ∧
-    (∀ t ∈ Set.Icc 0 T, HasDerivAt z (F (z t)) t) ∧
-    ∀ t ∈ Set.Ioo 0 T, z t 0 ≠ 0 ∨ 0 < z t 1
-
-/-- Strong isolation and hyperbolicity of a geometric cycle. -/
-def Hyperbolic (F : Plane → Plane) (C : Set Plane) : Prop :=
-  Cycle F C ∧
-  ∃ y : ℝ, ∃ P : ℝ → ℝ, ∃ a : ℝ, ![0, y] ∈ C ∧ P y = y ∧
-    0 < a ∧ a ≠ 1 ∧ HasDerivAt P a y ∧ ∀ᶠ s in 𝓝 y, Returns F s (P s)
-
-/-- The nest in the general case is a family of strictly ordered radial graphs. -/
-def Planar (d : ℕ) (b : ℝ) : Prop :=
-  ∃ V : Fin 2 → MvPolynomial (Fin 2) ℝ, (∀ j, (V j).totalDegree = d) ∧
-    ∃ N : ℕ, b < N ∧ ∃ C : Fin N → Set Plane, Function.Injective C ∧
-      (∀ i, Hyperbolic (fun z j => MvPolynomial.eval z (V j)) (C i)) ∧
-      Radial C
-
-/-- For classical systems the nest is described by bounded complementary components. -/
-def Lienard (d : ℕ) (b : ℝ) (f : Polynomial ℝ) : Prop :=
-  f.Monic ∧ f.natDegree = d ∧ f.eval 0 = 0 ∧ f.coeff 1 = 0 ∧
-  (∀ j, ∃ a : ℤ, f.coeff j = a) ∧
-  ∃ N : ℕ, b < N ∧ ∃ C : Fin N → Set Plane, Function.Injective C ∧
-    (∀ i, Hyperbolic (fun z => ![z 1 - f.eval (z 0), -(z 0)]) (C i)) ∧
-    Enclosed C
-
-/-- Both classes, with the additional coefficient restriction in odd degrees. -/
-def Statement : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∃ d₀ : ℕ, 1 ≤ d₀ ∧ ∀ d : ℕ, d₀ ≤ d →
-    let b := (d : ℝ) ^ (c * Real.sqrt (Real.log (Real.log d)))
-    Planar d b ∧ (∃ f, Lienard d b f) ∧
-    (Odd d → ∃ f, Lienard d b f ∧
-      0 < f.coeff 2 ∧ ∀ j : ℕ, Even j → j ≠ 2 → f.coeff j = 0)
-
-end Smale13.Article
-\end{verbatim}
-\endgroup
+\medskip
+\noindent\emph{Use of artificial intelligence.}
+OpenAI Codex was used to develop the mathematical arguments,
+write and check the accompanying formal proof, review the
+literature and prepare the manuscript.
 
 \clearpage
+
 \begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{4pt}
+\interlinepenalty=10000
 
 \bibitem{allouche}
 J.-P. Allouche and J. Shallit,
@@ -4493,12 +4054,6 @@ P. B\"urgisser,
 \href{https://doi.org/10.1007/s00037-009-0260-x}{\emph{On defining integers and proving arithmetic circuit lower bounds}},
 Comput. Complexity \textbf{18} (2009), 81--103.
 
-\bibitem{carneiro}
-M. Carneiro,
-\href{https://doi.org/10.4230/LIPIcs.TYPES.2025.2}{\emph{Lean4Lean: Verifying a typechecker for Lean, in Lean}},
-in \emph{31st International Conference on Types for Proofs and Programs
-(TYPES 2025)}, LIPIcs \textbf{384} (2026), 2:1--2:23.
-
 \bibitem{cen}
 X. Cen, S. Chen and C. Zhang,
 \emph{A new construction for square estimate of the number of hyperbolic
@@ -4527,11 +4082,6 @@ P. Collins and D. S. Gra\c{c}a,
 \href{https://doi.org/10.3217/jucs-015-06-1162}{\emph{Effective computability
 of solutions of differential inclusions: the ten thousand monkeys approach}},
 J. Universal Comput. Sci. \textbf{15} (2009), 1162--1185.
-
-\bibitem{cooley}
-J. W. Cooley and J. W. Tukey,
-\href{https://doi.org/10.1090/S0025-5718-1965-0178586-1}{\emph{An algorithm for the machine calculation of complex Fourier series}},
-Math. Comp. \textbf{19} (1965), 297--301.
 
 \bibitem{dmd}
 P. De Maesschalck and F. Dumortier,
@@ -4590,7 +4140,7 @@ S\~ao Paulo J. Math. Sci. \textbf{18} (2024), 1342--1379.
 Alex Gerko (listed contributor),
 \emph{A sextic lower bound for the Hilbert number via nested limit cycles},
 preprint, \hex{2612.02962v1}, 2026. Posted without an author byline.
-\href{https://github.com/agerko1729/hilbert-16-sextic/tree/18650d019705695280f5e73edd4829f3880f2acf}{Lean 4.35.0 project, revision \code{18650d0}}.
+\href{https://github.com/agerko1729/hilbert-16-sextic/tree/18650d019705695280f5e73edd4829f3880f2acf}{Companion project, revision \code{18650d0}}.
 
 \bibitem{uniformlean}
 % Document URL https://hexagonmath.org/pdf/2612.02523v1
@@ -4670,6 +4220,7 @@ Amer. Math. Monthly \textbf{99} (1992), 259--263.
 N. Limaye, S. Srinivasan and S. Tavenas,
 \href{https://doi.org/10.1145/3734215}{\emph{Superpolynomial lower bounds against low-depth algebraic circuits}},
 J. ACM \textbf{72} (2025), no.~4, Art.~26.
+\href{https://hal.science/hal-03367796v2/file/3734215.pdf\#page=6}{Corollary~4}.
 
 \bibitem{lmp}
 A. Lins, W. de Melo and C. C. Pugh,
@@ -4707,20 +4258,10 @@ for Hilbert numbers}, preprint, 24 October 2026,
 E. Lundberg, \emph{A quartic lower bound for the Hilbert number},
 preprint, \arx{2612.01169}, 2026.
 
-\bibitem{mathlib}
-The mathlib Community,
-\href{https://doi.org/10.1145/3372885.3373824}{\emph{The Lean mathematical library}},
-in \emph{Certified Programs and Proofs}, ACM, 2020, 367--381.
-
 \bibitem{meixner}
 J. Meixner,
 \href{https://doi.org/10.1112/jlms/s1-9.1.6}{\emph{Orthogonale Polynomsysteme mit einer besonderen Gestalt der erzeugenden Funktion}},
 J. London Math. Soc. \textbf{9} (1934), 6--13.
-
-\bibitem{lean}
-L. de Moura and S. Ullrich,
-\href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean 4 theorem prover and programming language}},
-in \emph{Automated Deduction---CADE 28}, Springer, 2021, 625--635.
 
 \bibitem{dlmf}
 National Institute of Standards and Technology,
@@ -4744,14 +4285,6 @@ OpenAI,
 preprint, 24 September 2026, \url{https://github.com/openai/math},
 result family~143, revision \code{3344da5}.
 
-\bibitem{eth}
-% Document URL https://raw.githubusercontent.com/openai/math/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf
-% Document SHA-256 5b1612dc2eebb2cad5b4cbe62d1fed2982f01ab1908c26f70010a651487e8123
-OpenAI,
-\href{https://github.com/openai/math/blob/42907c9e999cc00d6abe7a50bfc1023250edd1b9/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{\emph{The Exponential Time Hypothesis is false}},
-preprint, revised 25 October 2026, \url{https://github.com/openai/math},
-result family~378, revision \code{42907c9}.
-
 \bibitem{petrovitch}
 M. Petrovitch,
 \href{https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1908.2/ICM1908.2.ocr.pdf\#page=42}{\emph{Une classe remarquable de s\'eries enti\`eres}},
@@ -4771,11 +4304,6 @@ Lemmata, 27 November 2026.
 C. Qin and X. Sun, \emph{Hierarchical Melnikov realization: Logarithmic
 factor improvement to Hilbert number lower bounds},
 preprint, \arx{2610.12218}, 2026.
-
-\bibitem{schoenhage}
-A. Sch\"onhage and V. Strassen,
-\href{https://doi.org/10.1007/BF02242355}{\emph{Schnelle Multiplikation gro{\ss}er Zahlen}},
-Computing \textbf{7} (1971), 281--292.
 
 \bibitem{shub}
 M. Shub and S. Smale,
