@@ -1,0 +1,23 @@
+Input proof SHA-256 52d8b74961f4d60c2513fa71f013605df87003d65803805bf069ae85dcf66399
+Statement export SHA-256 87c9d1a934aa33ea12e76aabe1ebcb38f850fe1bdcadb03ac0f3b9d40295cb10
+Statement and both theorem types match after replacing only the body of Smale13.outgrows_powers
+SHA-256 of deliberately invalid input d5d5725156aaff43ced789326aee7fdf6f7c47ed54f0ec982e18dfac16fac017
+Running leanchecker
+leanchecker exit 1 type mismatch at Smale13.outgrows_powers elapsed seconds 169.4
+Running lean4lean
+lean4lean exit 1 type mismatch at Smale13.outgrows_powers elapsed seconds 216.2
+Running leanchecker-paranoid
+leanchecker-paranoid exit 1 type mismatch at Smale13.outgrows_powers elapsed seconds 213.2
+Running con-ron
+con-ron exit 1 type mismatch at Smale13.outgrows_powers elapsed seconds 17.9
+Statement and both theorem types match after replacing only the body of Smale13.estimates
+SHA-256 of deliberately invalid input 20498fc62369e43751b2798fe6fcd4ab5024cfa75c1f9d85fabe942e00b4d935
+Running leanchecker
+leanchecker exit 1 type mismatch at Smale13.estimates elapsed seconds 184.5
+Running lean4lean
+lean4lean exit 1 type mismatch at Smale13.estimates elapsed seconds 233.2
+Running leanchecker-paranoid
+leanchecker-paranoid exit 1 type mismatch at Smale13.estimates elapsed seconds 208.5
+Running con-ron
+con-ron exit 1 type mismatch at Smale13.estimates elapsed seconds 17.4
+All four programs rejected both deliberate proof errors at their target theorem.

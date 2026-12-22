@@ -1,0 +1,51 @@
+[
+  {
+    "Name": "dulac-finiteness",
+    "SHA": "ee7e4436647001309c77e6c2b99fa5a13893dc97",
+    "Summary": "Dulac finiteness for planar polynomial vector fields. A Lean 4 proof of the individual finiteness theorem of Écalle and Ilyashenko.",
+    "Url": "https://github.com/agerko1729/dulac-finiteness",
+    "ReadmeSHA256": "3E2E7462FEFD414CAA8BE95F1742703C1AD78A9F41717E5FF5D3BF8ECDC2A4F2"
+  },
+  {
+    "Name": "hilbert-16-examples",
+    "SHA": "cf9043577316e993ccf4959e29af4602b504a9af",
+    "Summary": "Explicit planar polynomial vector fields, limit cycles and reproducible proofs for Hilbert's sixteenth problem.",
+    "Url": "https://github.com/agerko1729/hilbert-16-examples",
+    "ReadmeSHA256": "C6775FFC01462335E66995AA5C508CB4BF210AE22A5968F8640F1367D2A2ECB9"
+  },
+  {
+    "Name": "hilbert-16-quadratic",
+    "SHA": "4da70e1a4394615e89a6352cc7b7367fae307569",
+    "Summary": "Planar quadratic fields. Lean 4 proofs of H(2) = 4, the 3+1 distribution, and B₂ = 261 connected components of the complement of the cycle discriminant. Papers, sources, verification records and 261 portraits.",
+    "Url": "https://github.com/agerko1729/hilbert-16-quadratic",
+    "ReadmeSHA256": "03A56289D7E67FC65F5484AA4CEF9151D6A4CDE81957EDFD40D2B424766CD197"
+  },
+  {
+    "Name": "hilbert-16-sextic",
+    "SHA": "18650d019705695280f5e73edd4829f3880f2acf",
+    "Summary": "Lean 4.35.0 proof of a sextic lower bound for Hilbert's sixteenth problem via nested hyperbolic limit cycles. The limit inferior of H(n)/n^6 is at least 1/29^6.",
+    "Url": "https://github.com/agerko1729/hilbert-16-sextic",
+    "ReadmeSHA256": "1AA161313DEFE932108C92DFD1F9E9663B6ADEFDEF47C8EFA51A8ABE471CDBD0"
+  },
+  {
+    "Name": "hilbert-16-uniform",
+    "SHA": "b415e7ba0ec3fc30b65fb2a4bc1564c7a0f9f2b2",
+    "Summary": "Lean proof of a degree-uniform bound on the number of limit cycles of planar polynomial vector fields (Hilbert's sixteenth problem, part II).",
+    "Url": "https://github.com/agerko1729/hilbert-16-uniform",
+    "ReadmeSHA256": "2ED175F26F82B3D89AE15308E3745ACE40FA86F78A7005132A8CFE3F9F8B81B6"
+  },
+  {
+    "Name": "o-minimality",
+    "SHA": "222ed5bd4a13b45f0dd0a6e81e2a80a47bfc39b8",
+    "Summary": "Lean proofs on Dulac maps, correspondence maps, almost regular germs and Kneser's tetration. Drafts with Lean proofs of sharp o-minimality for log-Noetherian and Pfaffian structures and geometric periods (Theorem 1.1). The Lean supplement constructs mixed Hodge filtrations on curve pairs and proves boundary admissibility for several families.",
+    "Url": "https://github.com/agerko1729/o-minimality",
+    "ReadmeSHA256": "65B65D6BB5C65497FF6EAD36C7F27F7679DBA37810C6EE150D74AAFBEB10B654"
+  },
+  {
+    "Name": "zilber-pink",
+    "SHA": "4c80e625ff6531b1beca1e5d81bbf617806ed18b",
+    "Summary": "An unrefereed conditional approach to Zilber-Pink for integral variations of pure Hodge structure. Includes manuscript, LaTeX and review notes.",
+    "Url": "https://github.com/agerko1729/zilber-pink",
+    "ReadmeSHA256": "92601B3C5B2AA7851A231E5F8B072137C8CD5BA1B8B55DB7228D06A63013B4FB"
+  }
+]

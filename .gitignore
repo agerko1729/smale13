@@ -1,0 +1,16 @@
+**/.lake/
+__pycache__/
+*.olean*
+*.ilean*
+*.ndjson
+*.aux
+*.out
+*.toc
+paper/*.log
+formal/*-test/
+formal/checked/
+formal/exported/
+formal/fresh/
+formal/fresh-export/
+formal/wrong-proofs/
+formal/controls/

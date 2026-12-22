@@ -1,0 +1,803 @@
+Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+
+All project modules compiled from source with --trust=0, -DautoImplicit=false,
+and -DwarningAsError=true. This replay trusts the external libraries.
+Upstream package binaries from local build directories
+
+External package commits
+mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+plausible dfa4f38190d07c37e315953e08b90fe2d95b3c24
+LeanSearchClient d6b4c7be5be75ec4917c873ac50c756dc1436372
+importGraph a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+proofwidgets df72b022e558978a1c50264cfc4d7fec86fa8e04
+aesop 4a174c490d8707121c4a9290800489f105d85e07
+Qq dce0ad79c486cb1fb504af04f953c3466b0c6db8
+batteries 66e469188fe07963e5cf666c7d4433f45b8131c5
+Cli c24fe6078c630e89b489bffe59b3e20ac30d12c8
+
+Replay
+Outside replay in Thirteen.Basic: Thirteen.Flights._unsafe_rec
+Outside replay in Thirteen.Lie.Germs: Thirteen.Lie.Jet.tails._unsafe_rec
+Outside replay in Thirteen.Tuning.Stage: Thirteen.Classic.Passes._unsafe_rec
+Outside replay in Thirteen.Lie.Equation: Thirteen.Lie.Equation.approx._unsafe_rec
+Identical theorem in upstream and Thirteen.Robust.Sard: HasDerivAt.congr_simp
+Identical theorem in upstream and Thirteen.Gaussian.Project: Rat.castHom.congr_simp
+Outside replay in Thirteen.Boson.Recurrence: Thirteen.Boson.cost._unsafe_rec
+Replaying another proof of Thirteen.Boson.cost.eq_def in Thirteen.Boson.Cost as ThirteenAlternate.Thirteen.Boson.cost.eq_def.0
+Outside replay in Thirteen.Cross.Pair: Thirteen.Cross.matchSum._unsafe_rec
+Rechecked 5936 declarations, including 4295 theorems, in 333 project modules.
+Trusted 5295 external modules at trust level zero.
+Matched 2 identical copies of upstream theorems.
+Number of alternate proof bodies checked separately at identical types = 1.
+Skipped 6 unsafe or partial entries. Found 25 repeated identical theorems.
+
+Statement and axiom audit
+@[reducible] def Smale13.Plane : Type :=
+Fin 2 → ℝ
+def Smale13.Orbit : (Smale13.Plane → Smale13.Plane) → Set Smale13.Plane → Prop :=
+fun F C =>
+  ∃ z,
+    (∀ (t : ℝ), HasDerivAt z (F (z t)) t) ∧
+      (∃ t, z t ≠ z 0) ∧ (∃ T, 0 < T ∧ ∀ (t : ℝ), z (t + T) = z t) ∧ Set.range z = C
+def Smale13.Cycle : (Smale13.Plane → Smale13.Plane) → Set Smale13.Plane → Prop :=
+fun F C =>
+  Smale13.Orbit F C ∧ ∃ U, IsOpen U ∧ C ⊆ U ∧ ∀ (D : Set Smale13.Plane), Smale13.Orbit F D → D ≠ C → Disjoint D U
+def Smale13.Exceeds : (Smale13.Plane → Smale13.Plane) → ℝ → Prop :=
+fun F b => ∃ N, b < ↑N ∧ ∃ C, Function.Injective C ∧ ∀ (i : Fin N), Smale13.Cycle F (C i)
+def Smale13.Result : Prop :=
+∀ (A q : ℝ),
+  ∃ d₀,
+    1 ≤ d₀ ∧
+      ∀ (d : ℕ),
+        d₀ ≤ d →
+          (∃ P,
+              (∀ (j : Fin 2), (P j).totalDegree = d) ∧
+                Smale13.Exceeds (fun z j => (MvPolynomial.eval z) (P j)) (A * ↑d ^ q)) ∧
+            ∃ f,
+              f.Monic ∧
+                f.natDegree = d ∧
+                  Polynomial.eval 0 f = 0 ∧
+                    f.coeff 1 = 0 ∧
+                      (∀ (j : ℕ), ∃ a, f.coeff j = ↑a) ∧
+                        Smale13.Exceeds (fun z => ![z 1 - Polynomial.eval (z 0) f, -z 0]) (A * ↑d ^ q)
+Smale13.outgrows_powers : Smale13.Result
+'Smale13.outgrows_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Smale13.threshold : ℕ → ℕ :=
+fun x => 2 ^ 2 ^ 4 ^ (x + 6)
+def Smale13.rate : ℕ → ℕ → ℝ :=
+fun d k => ↑d ^ (√(Real.log (Real.log ↑d)) / 2 ^ k)
+def Smale13.Quantitative : Prop :=
+(∀ (d : ℕ),
+    Smale13.threshold 40 ≤ d →
+      (∃ P,
+          (∀ (j : Fin 2), (P j).totalDegree = d) ∧
+            Smale13.Exceeds (fun z j => (MvPolynomial.eval z) (P j)) (Smale13.rate d 41)) ∧
+        ∃ f,
+          f.Monic ∧
+            f.natDegree = d ∧
+              Polynomial.eval 0 f = 0 ∧
+                f.coeff 1 = 0 ∧
+                  (∀ (j : ℕ), ∃ a, f.coeff j = ↑a) ∧
+                    Smale13.Exceeds (fun z => ![z 1 - Polynomial.eval (z 0) f, -z 0]) (Smale13.rate d 41)) ∧
+  ∀ (d : ℕ),
+    Smale13.threshold 46 ≤ d →
+      Odd d →
+        ∃ f,
+          f.Monic ∧
+            f.natDegree = d ∧
+              Polynomial.eval 0 f = 0 ∧
+                f.coeff 1 = 0 ∧
+                  (∀ (j : ℕ), ∃ a, f.coeff j = ↑a) ∧
+                    (0 < f.coeff 2 ∧ ∀ (j : ℕ), Even j → j ≠ 2 → f.coeff j = 0) ∧
+                      Smale13.Exceeds (fun z => ![z 1 - Polynomial.eval (z 0) f, -z 0]) (Smale13.rate d 53)
+Smale13.estimates : Smale13.Quantitative
+'Smale13.estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Thirteen.Smale.GeneralBound : Prop :=
+∃ q,
+  ∀ (V : Thirteen.Robust.VectorField) (n : ℕ) (C : Fin n → Set Thirteen.Robust.State),
+    Function.Injective C →
+      (∀ (i : Fin n), Thirteen.Smale.LimitCycle V (C i)) → ↑n ≤ ↑(max (V 0).totalDegree (V 1).totalDegree) ^ q
+def Thirteen.Smale.LienardBound : Prop :=
+∃ q,
+  ∀ (k : ℕ) (f : Polynomial ℝ) (n : ℕ) (C : Fin n → Set Thirteen.Classic.Point),
+    f.natDegree = 2 * k + 1 →
+      f.Monic →
+        Polynomial.eval 0 f = 0 →
+          Function.Injective C → (∀ (i : Fin n), Thirteen.Classic.IsolatedCycle f (C i)) → ↑n ≤ ↑f.natDegree ^ q
+def Thirteen.Smale.LimitCycle : Thirteen.Robust.VectorField → Set Thirteen.Robust.State → Prop :=
+fun V C =>
+  Thirteen.Robust.PeriodicTrajectory V C ∧
+    ∃ U, IsOpen U ∧ C ⊆ U ∧ ∀ (D : Set Thirteen.Robust.State), Thirteen.Robust.PeriodicTrajectory V D → D ⊆ U → D = C
+def Thirteen.Robust.PeriodicTrajectory : Thirteen.Robust.VectorField → Set Thirteen.Robust.State → Prop :=
+fun V C =>
+  ∃ z,
+    (∀ (t : ℝ), HasDerivAt z (fun j => (MvPolynomial.eval (z t)) (V j)) t) ∧
+      (∃ t, z t ≠ z 0) ∧ (∃ T, 0 < T ∧ ∀ (t : ℝ), z (t + T) = z t) ∧ Set.range z = C
+Thirteen.Smale.general : ¬Thirteen.Smale.GeneralBound
+Thirteen.Smale.lienard : ¬Thirteen.Smale.LienardBound
+'Thirteen.Smale.general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Smale.lienard' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Thirteen.NegativeAnswer : Prop :=
+∀ (C q : ℝ), ∃ d₀, 1 ≤ d₀ ∧ ∀ (d : ℕ), d₀ ≤ d → ∃ N, C * ↑d ^ q < ↑N ∧ Thirteen.ManyOrbits d N
+def Thirteen.ManyOrbits : ℕ → ℕ → Prop :=
+fun d N =>
+  ∃ V,
+    (∀ (j : Fin 2), (V j).totalDegree = d) ∧
+      ∃ γ,
+        (Function.Injective fun i => Set.range (γ i)) ∧
+          ∀ (i : Fin N),
+            (∀ (t : ℝ), HasDerivAt (γ i) (fun j => (MvPolynomial.eval (γ i t)) (V j)) t) ∧
+              (∃ t, γ i t ≠ γ i 0) ∧
+                (∃ T, 0 < T ∧ ∀ (t : ℝ), γ i (t + T) = γ i t) ∧
+                  ∃ U,
+                    IsOpen U ∧
+                      Set.range (γ i) ⊆ U ∧
+                        ∀ (z : ℝ → Fin 2 → ℝ),
+                          (∀ (t : ℝ), HasDerivAt z (fun j => (MvPolynomial.eval (z t)) (V j)) t) →
+                            (∃ t, z t ≠ z 0) →
+                              (∃ T, 0 < T ∧ ∀ (t : ℝ), z (t + T) = z t) →
+                                Set.range z ⊆ U → Set.range z = Set.range (γ i)
+def Thirteen.Tau.IntegerCounterexamples : Prop :=
+∀ (C p : ℕ),
+  ∃ k m t,
+    0 < k ∧
+      0 < m ∧
+        0 < t ∧
+          ∃ P,
+            (∀ (i : Fin k) (j : Fin m), (P i j).support.card ≤ t) ∧
+              have f := Polynomial.map (Int.castRingHom ℝ) (∑ i, ∏ j, P i j);
+              f ≠ 0 ∧ C * (k * m * t) ^ p < {x ∈ f.roots.toFinset | 0 < x}.card
+def Thirteen.Tau.RealCounterexamples : Prop :=
+∀ (C p : ℕ),
+  ∃ k m t,
+    0 < k ∧
+      0 < m ∧
+        0 < t ∧
+          ∃ P,
+            (∀ (i : Fin k) (j : Fin m), (P i j).support.card ≤ t) ∧
+              have f := ∑ i, ∏ j, P i j;
+              f ≠ 0 ∧ C * (k * m * t) ^ p < f.roots.toFinset.card
+def Thirteen.Robust.NegativeAnswer : Prop :=
+∀ (A q : ℝ), ∃ d₀, 1 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ N, A * ↑d ^ q < ↑N ∧ Thirteen.Robust.ManyCycles d N
+def Thirteen.Robust.ManyCycles : ℕ → ℕ → Prop :=
+fun d N =>
+  ∃ V,
+    (∀ (i : Fin 2), (V i).totalDegree = d) ∧
+      ∃ C, Function.Injective C ∧ (∀ (i : Fin N), Thirteen.Robust.HyperbolicCycle V (C i)) ∧ Thirteen.Robust.Nested C
+def Thirteen.Robust.FirstReturn : Thirteen.Robust.VectorField → ℝ → ℝ → Prop :=
+fun V y s =>
+  y < 0 ∧
+    s < 0 ∧
+      (MvPolynomial.eval ![0, y]) (V 0) ≠ 0 ∧
+        (MvPolynomial.eval ![0, s]) (V 0) ≠ 0 ∧
+          ∃ T z,
+            0 < T ∧
+              z 0 = ![0, y] ∧
+                z T = ![0, s] ∧
+                  (∀ t ∈ Set.Icc 0 T, HasDerivAt z (fun j => (MvPolynomial.eval (z t)) (V j)) t) ∧
+                    ∀ t ∈ Set.Ioo 0 T, z t 0 ≠ 0 ∨ 0 < z t 1
+def Thirteen.Robust.HyperbolicCycle : Thirteen.Robust.VectorField → Set Thirteen.Robust.State → Prop :=
+fun V C =>
+  (Thirteen.Robust.PeriodicTrajectory V C ∧
+      ∃ U,
+        IsOpen U ∧ C ⊆ U ∧ ∀ (D : Set Thirteen.Robust.State), Thirteen.Robust.PeriodicTrajectory V D → D ⊆ U → D = C) ∧
+    ∃ y P a,
+      ![0, y] ∈ C ∧
+        P y = y ∧ 0 < a ∧ a ≠ 1 ∧ HasDerivAt P a y ∧ ∀ᶠ (s : ℝ) in nhds y, Thirteen.Robust.FirstReturn V s (P s)
+def Thirteen.Robust.Nested : {N : ℕ} → (Fin N → Set Thirteen.Robust.State) → Prop :=
+fun {N} C =>
+  ∃ r,
+    (∀ (i : Fin N),
+        ContinuousOn (r i) (Set.Icc 0 (2 * Real.pi)) ∧
+          r i 0 = r i (2 * Real.pi) ∧
+            (∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 < r i θ) ∧
+              C i = (fun θ => ![r i θ * Real.sin θ, -(r i θ * Real.cos θ)]) '' Set.Icc 0 (2 * Real.pi)) ∧
+      ∀ θ ∈ Set.Icc 0 (2 * Real.pi), StrictAnti fun i => r i θ
+def Thirteen.Classic.NegativeAnswer : Prop :=
+∀ (A q : ℝ), ∃ d₀, 1 ≤ d₀ ∧ ∀ d ≥ d₀, Odd d → ∃ N, A * ↑d ^ q < ↑N ∧ Thirteen.Classic.ManyCycles d N
+def Thirteen.Classic.ManyCycles : ℕ → ℕ → Prop :=
+fun d N =>
+  ∃ f,
+    f.Monic ∧
+      f.natDegree = d ∧
+        Polynomial.eval 0 f = 0 ∧ ∃ C, Function.Injective C ∧ ∀ (i : Fin N), Thirteen.Classic.IsolatedCycle f (C i)
+def Thirteen.Classic.rhs : Polynomial ℝ → Thirteen.Classic.Point → Thirteen.Classic.Point :=
+fun f z => ![z 1 - Polynomial.eval (z 0) f, -z 0]
+def Thirteen.Classic.IsolatedCycle : Polynomial ℝ → Set Thirteen.Classic.Point → Prop :=
+fun f C =>
+  Thirteen.Classic.PeriodicTrajectory f C ∧
+    ∃ U, IsOpen U ∧ C ⊆ U ∧ ∀ (D : Set Thirteen.Classic.Point), Thirteen.Classic.PeriodicTrajectory f D → D ⊆ U → D = C
+def Thirteen.Classic.PeriodicTrajectory : Polynomial ℝ → Set Thirteen.Classic.Point → Prop :=
+fun f C =>
+  ∃ z,
+    (∀ (t : ℝ), HasDerivAt z (Thirteen.Classic.rhs f (z t)) t) ∧
+      (∃ t, z t ≠ z 0) ∧ (∃ T, 0 < T ∧ ∀ (t : ℝ), z (t + T) = z t) ∧ Set.range z = C
+def Thirteen.Classic.Inside : Set Thirteen.Classic.Point → Set Thirteen.Classic.Point :=
+fun C => {x | x ∉ C ∧ Bornology.IsBounded (connectedComponentIn Cᶜ x)}
+def Thirteen.Classic.Nested : {N : ℕ} → (Fin N → Set Thirteen.Classic.Point) → Prop :=
+fun {N} C =>
+  (∀ (i : Fin N), 0 ∈ Thirteen.Classic.Inside (C i) ∧ connectedComponentIn (C i)ᶜ 0 = Thirteen.Classic.Inside (C i)) ∧
+    ∀ (i j : Fin N), i < j → C j ∪ Thirteen.Classic.Inside (C j) ⊆ Thirteen.Classic.Inside (C i)
+def Thirteen.Classic.HyperbolicCycle : Polynomial ℝ → Set Thirteen.Classic.Point → Prop :=
+fun f C =>
+  Thirteen.Classic.IsolatedCycle f C ∧
+    ∃ y P a,
+      ![0, y] ∈ C ∧
+        P y = y ∧ 0 < a ∧ a ≠ 1 ∧ HasDerivAt P a y ∧ ∀ᶠ (s : ℝ) in nhds y, Thirteen.Classic.FirstReturn f s (P s)
+def Thirteen.Classic.FirstReturn : Polynomial ℝ → ℝ → ℝ → Prop :=
+fun f y s =>
+  y < 0 ∧
+    s < 0 ∧
+      Thirteen.Classic.rhs f ![0, y] 0 ≠ 0 ∧
+        Thirteen.Classic.rhs f ![0, s] 0 ≠ 0 ∧
+          ∃ T z,
+            0 < T ∧
+              z 0 = ![0, y] ∧
+                z T = ![0, s] ∧
+                  (∀ t ∈ Set.Icc 0 T, HasDerivAt z (Thirteen.Classic.rhs f (z t)) t) ∧
+                    ∀ t ∈ Set.Ioo 0 T, z t 0 ≠ 0 ∨ 0 < z t 1
+def Thirteen.Classic.ManyRational : ℕ → ℕ → Prop :=
+fun d N =>
+  ∃ f,
+    f.Monic ∧
+      f.natDegree = d ∧
+        Polynomial.eval 0 f = 0 ∧
+          (∀ (j : ℕ), ∃ r, f.coeff j = ↑r) ∧
+            ∃ C,
+              Function.Injective C ∧
+                (∀ (i : Fin N), Thirteen.Classic.HyperbolicCycle f (C i)) ∧ Thirteen.Classic.Nested C
+def Thirteen.Classic.ManyInteger : ℕ → ℕ → Prop :=
+fun d N =>
+  ∃ f,
+    f.Monic ∧
+      f.natDegree = d ∧
+        Polynomial.eval 0 f = 0 ∧
+          f.coeff 1 = 0 ∧
+            (∀ (j : ℕ), ∃ n, f.coeff j = ↑n) ∧
+              ∃ C,
+                Function.Injective C ∧
+                  (∀ (i : Fin N), Thirteen.Classic.HyperbolicCycle f (C i)) ∧ Thirteen.Classic.Nested C
+Thirteen.Robust.explicit_bound (x : ℕ) (hx : 15 ≤ x) (d : ℕ) (hd : 2 ^ 2 ^ (4 ^ (x + 15) * x ^ 2) ≤ d) :
+  ∃ N, d ^ 2 ^ (x - 15) < N ∧ Thirteen.Robust.ManyCycles d N
+Thirteen.Classic.explicit_bound (x : ℕ) (hx : 15 ≤ x) (d : ℕ) (hd : 2 ^ 2 ^ (4 ^ (x + 15) * x ^ 2) ≤ d) :
+  ∃ N, d ^ 2 ^ (x - 15) < N ∧ Thirteen.Classic.ManyInteger d N
+Thirteen.Robust.growth_rate :
+  ∃ d₀,
+    1 ≤ d₀ ∧
+      ∀ (d : ℕ),
+        d₀ ≤ d →
+          ∃ N,
+            ↑d ^ (√(Real.log (Real.log ↑d)) / Real.log (Real.log (Real.log ↑d)) / 2 ^ 32) < ↑N ∧
+              Thirteen.Robust.ManyCycles d N
+Thirteen.Classic.growth_rate :
+  ∃ d₀,
+    1 ≤ d₀ ∧
+      ∀ (d : ℕ),
+        d₀ ≤ d →
+          ∃ N,
+            ↑d ^ (√(Real.log (Real.log ↑d)) / Real.log (Real.log (Real.log ↑d)) / 2 ^ 32) < ↑N ∧
+              Thirteen.Classic.ManyInteger d N
+Thirteen.Classic.integer_negative_answer (C q : ℝ) :
+  ∃ d₀, 1 ≤ d₀ ∧ ∀ (d : ℕ), d₀ ≤ d → ∃ N, C * ↑d ^ q < ↑N ∧ Thirteen.Classic.ManyInteger d N
+Thirteen.Robust.enhanced_explicit_bound (x : ℕ) (hx : 16 ≤ x) (d : ℕ) (hd : 2 ^ 2 ^ (4 ^ (x + 15) * x) ≤ d) :
+  ∃ N, d ^ 2 ^ (x - 16) < N ∧ Thirteen.Robust.ManyCycles d N
+Thirteen.Classic.enhanced_explicit_bound (x : ℕ) (hx : 16 ≤ x) (d : ℕ) (hd : 2 ^ 2 ^ (4 ^ (x + 15) * x) ≤ d) :
+  ∃ N, d ^ 2 ^ (x - 16) < N ∧ Thirteen.Classic.ManyInteger d N
+Thirteen.Robust.enhanced_growth_rate :
+  ∃ d₀,
+    1 ≤ d₀ ∧
+      ∀ (d : ℕ),
+        d₀ ≤ d →
+          ∃ N,
+            ↑d ^ (√(Real.log (Real.log ↑d) / Real.log (Real.log (Real.log ↑d))) / 2 ^ 33) < ↑N ∧
+              Thirteen.Robust.ManyCycles d N
+Thirteen.Classic.enhanced_growth_rate :
+  ∃ d₀,
+    1 ≤ d₀ ∧
+      ∀ (d : ℕ),
+        d₀ ≤ d →
+          ∃ N,
+            ↑d ^ (√(Real.log (Real.log ↑d) / Real.log (Real.log (Real.log ↑d))) / 2 ^ 33) < ↑N ∧
+              Thirteen.Classic.ManyInteger d N
+def Thirteen.Tau.IntegralExample : ℕ → ℕ → Prop :=
+fun d n =>
+  ∃ k m t,
+    0 < k ∧
+      0 < m ∧
+        0 < t ∧
+          k * m * t ≤ d ∧
+            ∃ P,
+              (∀ (i : Fin k) (j : Fin m), (P i j).support.card ≤ t) ∧
+                have f := Polynomial.map (Int.castRingHom ℝ) (∑ i, ∏ j, P i j);
+                f ≠ 0 ∧ n ≤ {x ∈ f.roots.toFinset | 0 < x}.card
+Thirteen.Tau.growth_rate :
+  ∃ d₀,
+    1 ≤ d₀ ∧
+      ∀ (d : ℕ),
+        d₀ ≤ d →
+          ∃ N,
+            ↑d ^ (√(Real.log (Real.log ↑d)) / Real.log (Real.log (Real.log ↑d)) / 2 ^ 32) < ↑N ∧
+              Thirteen.Tau.IntegralExample d N
+Thirteen.Universal.planar_isolation {V : Thirteen.Robust.VectorField} {C : Set Thirteen.Robust.State}
+  (h : Thirteen.Robust.HyperbolicCycle V C) :
+  ∃ U,
+    IsOpen U ∧ C ⊆ U ∧ ∀ (D : Set Thirteen.Robust.State), Thirteen.Robust.PeriodicTrajectory V D → D ≠ C → Disjoint D U
+Thirteen.Universal.lienard_isolation {f : Polynomial ℝ} {C : Set Thirteen.Classic.Point}
+  (h : Thirteen.Classic.HyperbolicCycle f C) :
+  ∃ U,
+    IsOpen U ∧
+      C ⊆ U ∧ ∀ (D : Set Thirteen.Classic.Point), Thirteen.Classic.PeriodicTrajectory f D → D ≠ C → Disjoint D U
+'Thirteen.booleanProducts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Graph.graph_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.SPS_at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.realize_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.realize_word_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.realize_pulses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Forcing.traces_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.pad_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.superpolynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.hilbert_superpolynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Tau.integer_counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Tau.real_counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Robust.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Alphabet.mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Robust.explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.realize_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.realize_two_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.paired_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.realize_flat_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.paired_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.integer_negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.growth_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Robust.growth_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Recurse.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Robust.enhanced_explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.enhanced_explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Robust.enhanced_growth_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.enhanced_growth_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Tau.explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Tau.growth_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Universal.planar_isolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Universal.lienard_isolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Thirteen.Gaussian.polynomial : ℕ → Polynomial ℤ :=
+fun n => ∑ j, (Polynomial.monomial ↑j) ((-1) ^ ↑j * 4 ^ ((2 ^ n - 1) ^ 2 - ↑j ^ 2))
+def Thirteen.Gaussian.realPolynomial : ℕ → Polynomial ℝ :=
+fun n => Polynomial.map (Int.castRingHom ℝ) (Thirteen.Gaussian.polynomial n)
+def Thirteen.Gaussian.PositiveSimple : ℕ → Prop :=
+fun n =>
+  have f := Thirteen.Gaussian.realPolynomial n;
+  f ≠ 0 ∧ f.natDegree = 2 ^ n - 1 ∧ f.roots.card = 2 ^ n - 1 ∧ f.roots.Nodup ∧ ∀ u ∈ f.roots, 0 < u
+def Thirteen.Gaussian.SparseProducts : ℕ → ℕ → Prop :=
+fun n x =>
+  have m := 8 * 2 ^ x;
+  ∃ k t A,
+    0 < k ∧
+      0 < t ∧
+        0 < A ∧
+          (k * 4 ^ m * t) ^ 2 ^ x ≤ 2 ^ (100 * n) ∧
+            ∃ P,
+              (∀ (i : Fin k) (j : Fin m), (P i j).support.card ≤ t) ∧
+                ∑ i, ∏ j, P i j = Polynomial.C ↑A * Thirteen.Gaussian.polynomial n
+def Thirteen.Gaussian.ExplicitGaussian : Prop :=
+∀ (x h : ℕ),
+  10 ≤ x →
+    100 * 2 ^ 19 * x ^ 2 * 4 ^ x ≤ h →
+      have n := 8 * 16 ^ h;
+      Thirteen.Gaussian.SparseProducts n x ∧ Thirteen.Gaussian.PositiveSimple n
+Thirteen.Gaussian.explicit_gaussian : Thirteen.Gaussian.ExplicitGaussian
+'Thirteen.Gaussian.explicit_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Thirteen.Classic.OneEven.QuadraticEven : Polynomial ℝ → Prop :=
+fun f => 0 < f.coeff 2 ∧ ∀ (j : ℕ), Even j → j ≠ 2 → f.coeff j = 0
+def Thirteen.Classic.OneEven.Count : ℕ → ℕ → Prop :=
+fun D R =>
+  ∃ f,
+    f.Monic ∧
+      f.natDegree = D ∧
+        Polynomial.eval 0 f = 0 ∧
+          f.coeff 1 = 0 ∧
+            Thirteen.Classic.OneEven.QuadraticEven f ∧
+              (∀ (j : ℕ), ∃ r, f.coeff j = ↑r) ∧
+                ∃ C,
+                  Function.Injective C ∧
+                    (∀ (i : Fin R), Thirteen.Classic.HyperbolicCycle f (C i)) ∧ Thirteen.Classic.Nested C
+def Thirteen.Tree.gamma : ℕ → ℝ :=
+fun d => √(Real.log (Real.log ↑d) / Real.log (Real.log (Real.log ↑d)))
+def Thirteen.Tree.start : ℕ → ℕ :=
+fun x => 2 ^ 2 ^ (4 ^ (x + 15) * x)
+Thirteen.Classic.OneEven.negative_answer (C q : ℝ) :
+  ∃ d₀, 1 ≤ d₀ ∧ ∀ (d : ℕ), d₀ ≤ d → Odd d → ∃ n, C * ↑d ^ q < ↑n ∧ Thirteen.Classic.OneEven.Count d n
+Thirteen.Classic.OneEven.growth_rate :
+  ∃ c,
+    0 < c ∧
+      ∃ d₀,
+        1 ≤ d₀ ∧
+          ∀ (d : ℕ),
+            d₀ ≤ d →
+              Odd d →
+                ∃ n,
+                  ↑d ^ (c * √(Real.log (Real.log ↑d) / Real.log (Real.log (Real.log ↑d)))) < ↑n ∧
+                    Thirteen.Classic.OneEven.Count d n
+Thirteen.Classic.OneEven.rate_explicit {v d : ℕ} (hv : 1032 ≤ v) (hd : Thirteen.Tree.start (v + 1) ≤ d) (ho : Odd d) :
+  ∃ n, ↑d ^ (Thirteen.Tree.gamma d / 2 ^ 45) < ↑n ∧ Thirteen.Classic.OneEven.Count d n
+'Thirteen.Classic.OneEven.realize_two_words_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.OneEven.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.OneEven.growth_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Classic.OneEven.rate_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Cross.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Assign.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Clique.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thirteen.Boson.cost_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thirteen.Robust.grid_bound (x : ℕ) (hx : 40 ≤ x) (d : ℕ) (hd : 2 ^ 2 ^ 4 ^ (x + 6) ≤ d) :
+  ∃ N, d ^ 2 ^ (x - 34) < N ∧ Thirteen.Robust.ManyCycles d N
+'Thirteen.Robust.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thirteen.Robust.grid_growth :
+  ∃ d₀,
+    1 ≤ d₀ ∧ ∀ (d : ℕ), d₀ ≤ d → ∃ N, ↑d ^ (√(Real.log (Real.log ↑d)) / 2 ^ 41) < ↑N ∧ Thirteen.Robust.ManyCycles d N
+'Thirteen.Robust.grid_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thirteen.Classic.grid_bound (x : ℕ) (hx : 40 ≤ x) (d : ℕ) (hd : 2 ^ 2 ^ 4 ^ (x + 6) ≤ d) :
+  ∃ N, d ^ 2 ^ (x - 34) < N ∧ Thirteen.Classic.ManyInteger d N
+'Thirteen.Classic.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thirteen.Classic.grid_growth :
+  ∃ d₀,
+    1 ≤ d₀ ∧ ∀ (d : ℕ), d₀ ≤ d → ∃ N, ↑d ^ (√(Real.log (Real.log ↑d)) / 2 ^ 41) < ↑N ∧ Thirteen.Classic.ManyInteger d N
+'Thirteen.Classic.grid_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thirteen.Classic.OneEven.grid_bound (x : ℕ) (hx : 46 ≤ x) (d : ℕ) (hd : 2 ^ 2 ^ 4 ^ (x + 6) ≤ d) (ho : Odd d) :
+  ∃ N, d ^ 2 ^ (x - 46) < N ∧ Thirteen.Classic.OneEven.Count d N
+'Thirteen.Classic.OneEven.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thirteen.Classic.OneEven.grid_growth :
+  ∃ d₀,
+    1 ≤ d₀ ∧
+      ∀ (d : ℕ),
+        d₀ ≤ d → Odd d → ∃ N, ↑d ^ (√(Real.log (Real.log ↑d)) / 2 ^ 53) < ↑N ∧ Thirteen.Classic.OneEven.Count d N
+'Thirteen.Classic.OneEven.grid_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+SHA-256 source digests
+c93b191f06ed99b11736e8fdcc1d38ca78a6b20ae7c13a0c46dea94e765755cc  Sextic/Asymptotics.lean
+c4e079c67cc135c334c262d66a2afaa07e696d6b38561d73edc8309eedf09b83  Sextic/Bands.lean
+cbaf840ef780b76df3634062a5bb2caa76c96814b3600d6fd46a3add78b0394c  Sextic/Conclusion.lean
+4687c909ed39712a38f51ee19e8cf377dd171f624f78ceabebc2378291e7e239  Sextic/Crossing.lean
+7951d48b766d0276f24a30f847bd4616ecbe71c48bf28c00eed1cd41c0eef5c1  Sextic/Degree.lean
+036ea88d512b458bb7a3efe25b07c5040c2f7cef1c75e93fed0bdc9ebcd8dc38  Sextic/DegreeBottom.lean
+7e74e4b9d29ad1e3e4818680754bd4fac5eba7bf48153adac73d09a9991f732b  Sextic/DegreeBridge.lean
+6ee986800075f72c38d7ef6d5d0ad99fac793c0e11b0868c7a9cedcbf154431f  Sextic/DegreeClearing.lean
+b1d1236c8fd821a078a1abeb0bb77f917eae979dfd9361e1a96e10d6f5e06a21  Sextic/DegreeContinuation.lean
+bbd38f2f023fece09c862cb971394b951fcf36cfd882da356ed278275f6cdc05  Sextic/DegreeFiniteTime.lean
+c5704d04b07e4a7ce0f6b9195aac76924ad35109f28f6ecccb42acfa07a8ab05  Sextic/DegreeFlow.lean
+78b0a5e101fe94b23089d5110322fbfd0c132e08f7246fb559d5ed2a3af3e962  Sextic/DegreeFlowCurves.lean
+9c9d2a91d19a1318073424aa5521937f6fa3c440e6d00e81ba3c321b8b35b2e1  Sextic/DegreeFlowFamily.lean
+1c8b8b4fe2231856c6d75df3fa8b714dfd2c11e551808bdc220258d09181c342  Sextic/DegreeFlowImplicit.lean
+657d2de8c03e4fe74107853c83e84d47cf3844343e12c82e97f26dd87000eb59  Sextic/DegreeHit.lean
+075ca68c00690504e975a6e34004cb4760d468fba19c08bf569f4e831fd11074  Sextic/DegreeLeg.lean
+6b88a3f9288cb4d5ceb5aafcfb818706859534f985ed94f3e5b57de94b91e76f  Sextic/DegreeOrdinaryFlow.lean
+acacf4f4e1a9bbeb3c94bc4229520b886224768e48272f57fad104765dc5d7d9  Sextic/DegreeShear.lean
+a6dc38cd368d9369582d6901823d070e68081dfdf9d251b8e4d5aee1dde866a0  Sextic/DegreeTime.lean
+f8ed60e69e6b27c316d48a7bdc81e922710a8403d45a7b0c14fcb2d369a476c7  Sextic/FirstVariation.lean
+a42d8755a19a1d055283b83be7c63b9210b92ba029bba83542123c1ec33a6edd  Sextic/GapArc.lean
+78c409b2e5feb1ac7b88a37bdf57857ac10e751949a17a4dd5afaebddf8f222a  Sextic/Isolation.lean
+17cecab654eb1ca1aee478effa6f9604f543fa5072e30e8267ac07a9fa1c7c41  Sextic/Journey.lean
+c3778c99f0bb83f36604237bf34bf5e1412d4f1a9caa19d77471e045259e1f83  Sextic/LocalBranch.lean
+78439906d8300492c9877f5e156f2b94d899af3cb1246e484afe2dcaf7339a28  Sextic/NearSection.lean
+bd2885ddf6ffadfb4f344cbd17dfd7e30f5bd780a388a418bc0631bbbd2c522f  Sextic/Nested.lean
+20e0fc36d7f04659d8b726da33c5474792d38ce6818125f6ac2f7f38adcd35eb  Sextic/Nesting/Components.lean
+7e0c46f52c7e9a07d4b10f38dad058ace9578eebfc7da75a28c1804c640a427c  Sextic/Nesting/Cover.lean
+7b0dcc08e213974f52895463075bcd0d145d867677ce94e668bff45a18327483  Sextic/Nesting/Global.lean
+7ee97b6cba5703fd7215bbc0fb77a2a8cf9907de32ec6dacfae8735d6a14d462  Sextic/Nesting/Implicit.lean
+711f1815d40f574f7c38cf6c4fddcd7b74aa28659f6f6e4592f29b127e5df013  Sextic/Nesting/Level.lean
+e5ba243aa1b14b14013e042ab3c9c2b5426b15068bba5aeae507af642a3216d3  Sextic/Nesting/Nearest.lean
+74836f19b1446b01bd4d0d9e60aec7054af0c07362a2a4d71b966f5d7de34bf1  Sextic/Nesting/Normal.lean
+0c0e563778de0235121585db1942806d24302210b8352a342feb911c8f52c809  Sextic/Nesting/Ray.lean
+b3c802301b18b65f690e634e51f37b0b3ebd1785a5d0a445a0422f8a25981e8d  Sextic/Nesting/Side.lean
+408b62f9d9f24de5b90b6eb3a161dcbcce0bf62ca8165d5105230f29ca04ee86  Sextic/Orbit/Arc.lean
+bf8c9c9c475eb2f8866f34d2290e007fe01a231de46f9247031f66eb0271c606  Sextic/Orbit/Basic.lean
+2d5d9c5903b1149cd82916d713406ce1b21bb1f5c656ee4bec7c8c8b75ee44d2  Sextic/Orbit/Disjoint.lean
+75712ed3a4f5282f95281f04d8bec8ad8f921b0610d185ab4e86b5bd0800d2b7  Sextic/PairBranch.lean
+d44cd24d61a3d55460b19766380ff35908aaa46de39516a24ced772dc1248549  Sextic/PassageAction.lean
+08cba1fac07e99a199ffc12d1958233d372530c89264006dad2044218737d3f1  Sextic/PassageCutoff.lean
+fc45bb41dfda53c1ed5831e2361777f96a3f98af82ea7e982d2da104604f51b5  Sextic/PassageFamily.lean
+bd5223169328efa7b21c1db7a3379d17e9fe17797c948891b0a3b6602cad3513  Sextic/PassageFlow.lean
+9ed394ec3defa227e00ea49628bb0ea7d59a29413593fd634884433f02a7a1db  Sextic/PassageImpulse.lean
+776e5ae9624cbcc18094d2d46ae55bdd9fb68c2807861f833bf04581e772bc0d  Sextic/PassageMaps.lean
+ae570eaaed8f0eed4a235cd0abb150a2c6266c82c077e1dfd45d9e94eac51d22  Sextic/PassageOuter.lean
+5930c4aec334800678db838b6a635c253b7e3bff80a198b18a4fceb11c895cf0  Sextic/PassageRegular.lean
+5dd439d5600b2c9a85504e3f334c20588639fa95642eefacaf31c72ae0c4ce8a  Sextic/PassageStrip.lean
+86a36208b626a03aa48b0f54c67503ceb95ab8063181270fbfb908ac59296381  Sextic/PassageWeights.lean
+f59bea14aa3bc39308c2d95c7af97b89a8c7009b5f6e265a496647e99aad8cce  Sextic/Phase.lean
+bd3282c4f44df99422d968d7786903c0cd80d97ab40ed0454983ed95aa47ab75  Sextic/PhaseEnergy.lean
+98db3904c7f5ce7ceabf547a203c9ee653fd05a0ba4971a6f5f1f7ad98646816  Sextic/PhasePersistence.lean
+e56ac4fa42ec5954790c8f853ed789ed9fa36836851764eeabca43d087d73425  Sextic/Transition.lean
+9be95ae88d8c0d68792c98766bed7e772c0f68db61777b4fca565ee3d6032e3e  Thirteen.lean
+4c19d78f40d8eb3a9aa0bea578bd9a74256fc7375376e2ee162519034c2ed75f  Thirteen/Alphabet/Assemble.lean
+3fc47c7d6fb656e2abe040bb5171d1af01078b3ed04dcab514c897c3d2a07a55  Thirteen/Alphabet/Blocks.lean
+5b634e6d91c15b1dcde94fd68d02f4771a3524c1ab51a07cfd94f0e154eef280  Thirteen/Alphabet/Contract.lean
+c2f5a88f4594eb059e975d424f8cb006435087de7015c26e3c499a5d3b573789  Thirteen/Alphabet/Mesh.lean
+4b047ce77453c22e2a1c61d8c713b705948d60e5b49b398d9a170abd9cffde20  Thirteen/Alphabet/Pack.lean
+3184c3044e35575e3dafd0ca1595fe69bee3130bb22b1e67595c9a292d264f80  Thirteen/Alphabet/Read.lean
+1edec2a1fecf20002ff3f4c1ce13837406f2e991d1eafec8edaf5fa0316b9675  Thirteen/Alphabet/Size.lean
+cb56a32d0c0fc77506f84ad68f2e11966dbe999c6c9c29c994bb1cce9a30cb04  Thirteen/Answers.lean
+20016a5a3de23594579e06306a29688edb75dd69f99a94e76271cb26df7f910c  Thirteen/Assign/Code.lean
+77b9d021bd5604315599943a0070424d9559f7b6b72e4b82379a09f38df4c3a6  Thirteen/Assign/Local.lean
+1d26edb15fc43cd7647b7c91558cffdcdf3985804124fab9cf05fb195934e5fb  Thirteen/Assign/Main.lean
+4248899615c8f0bc237949a6f427b190e398187cf1f28fddfccc828c751c99d4  Thirteen/Assign/Network.lean
+723e9c412d674270029c3b7d548a1dc7f11a3d2b99c05f6da44680758141e480  Thirteen/Assign/Route.lean
+20d58313c67e603404e13fde5b1e025fac1b119388b854ef77ca3779ad67e44b  Thirteen/Basic.lean
+774af1b3dc67688f39ec6ce9a8ccaaff72525bb7840479e47ac1f21811258bac  Thirteen/Boolean.lean
+9dd67724827bbc47ddf8958f83776570ef9cc38bf446e5585bdaef207840658f  Thirteen/Boson/Bounds.lean
+e376918586728448a39bae121d103bec8131585b7298160cc2131324c7944067  Thirteen/Boson/Cost.lean
+b6a05a08649b108fedb42fa4d91f474496936326c942b811a7f245cc3a7f762d  Thirteen/Boson/Count.lean
+db2d2a2f20911f1bdd5be0780bdc223e6bb28f7e9a949eefe6548d944921d6bd  Thirteen/Boson/Embed.lean
+adf5a9230c91d6813573a04191814f17e5c11f29aed537f987a03ed441c783c4  Thirteen/Boson/Ratios.lean
+cfe27ead425ba78d9ea78c13b12a81c794a36ae02b70fb7f80c4c2cfd83f4ffe  Thirteen/Boson/Recurrence.lean
+bb9b70193f2f3f7084e7a7ef8c1293556d04ca3caa4f792e2c25f07820795e71  Thirteen/Boson/Scale.lean
+f1e4ca63a41be580142cc061cfe346814c6fef999349cf2bfc7e65e21b01ec13  Thirteen/Classic/Basic.lean
+37611ff4cc1cd2b6bd0ec8c5e347e15dca68ce625c56f06e008038fd9b1118da  Thirteen/Classic/Branch.lean
+e611b9804d36553c13d8582458faad947a1a32672c0dae4285f7f9fafcf7de73  Thirteen/Classic/Count.lean
+16036871abcf11f487b75a10e053b8a534300744da6cf56c65b42929d6941ef3  Thirteen/Classic/Existence.lean
+118f711720413fa844fdff3a65086d4568da17a389bdd640f973e8ac3e74079f  Thirteen/Classic/Extend.lean
+3dc234626584812de83071f9584981e6e5a1f19fed5b0652227eae2e6b68a7f3  Thirteen/Classic/Half.lean
+4a850950061a50667996eab7265254d1b32af53193f8d5cf6689f134aad33f97  Thirteen/Classic/Inverse.lean
+8028319ca2743b7f0d9675464dccc8c4da5fff50292d475f38831948e137fb00  Thirteen/Classic/Negation.lean
+db9b6aac71a37cb57bc0ed8d411a8c369dafa281b02b2ef30fcc7885238e9b7d  Thirteen/Classic/Normalization.lean
+e32c89a70fe6395e06a94a2401457f10ddc53acc9e2703ab202972aa4a89b7bc  Thirteen/Classic/Run.lean
+531fe1fa7cb17d910fba1717470addebfd3dc40e5c092b64ec8e58f162d1aa8a  Thirteen/Classic/Statement.lean
+339a8c2c9d2c263f46191c4780deb4d2663f7d041dcbeb9765d8575fabf216d2  Thirteen/Clique/Apply.lean
+dddeb0f6b244128b8f42d90e85852587c4860eabd5311b591d358664b1b05a78  Thirteen/Clique/Choose.lean
+d231aacce204e77128a250daa70805362885d982e5570f52f700f78d300ef352  Thirteen/Clique/Data.lean
+249120d0240a47b8cf2a7657f2eded7c97de475159880b8bba7b2ed115970647  Thirteen/Clique/Flatten.lean
+644b9dadcc47a2d838399d476fb042ac337dba3a172f4f3d2c23ecd623b8cd8e  Thirteen/Clique/Grid.lean
+e379e940c4cded19cdbc00f2fc867e9b17337365eb24ed171f4b064b28157be1  Thirteen/Clique/Network.lean
+81254a9370118ade6582d0f9068a1ffe5e1e19a9ce9f4fad00b39f6aa0880490  Thirteen/Clique/Realize.lean
+7e770b30f1506bb7982fd81cae04f1bd8149b02fb389f445a94c3021c9c30864  Thirteen/Clique/Result.lean
+cc339104f76757331efa9abb77fd1c2483034d5eaf4e57155f3c8895f251add9  Thirteen/Clique/Rules.lean
+22ef52a2313fed217d5344a0193263547be693c20dff93221e240fd0159eacb7  Thirteen/Clique/Scale.lean
+831d396356ceac54d600645ae5dfd8ee524922a34a490e4dac81a5067c02ce62  Thirteen/Clique/Size.lean
+018be218dd831ff5a2ad362b438b66fbf1961a12ac210a375c901e766f9b675a  Thirteen/Contraction/Balance.lean
+a5125a05e956f3ad291a636edfd13f1e6f5284c2c43aac060291a03467045893  Thirteen/Contraction/Bounds.lean
+8621bb9bffe9eaa4e7cb3a1f74544bd69547409f5d77686451b0b5abcffd8892  Thirteen/Contraction/Expansion.lean
+8e4b136208975bead301c8cf58c5f34b9fd3dad3aae0337791649d07fbd0f0ad  Thirteen/Contraction/Kernel.lean
+b3fc0153d0e9b78951efb42ee110ae1cc6b2b43a71aad38e889b3772015f34a9  Thirteen/Contraction/Layout.lean
+c2f03df6c65819b50a848af5e5c2e47a034690c5487d196cfdd946a69fe7a7b6  Thirteen/Contraction/Main.lean
+e5f633a7d3880aa98a7d8a1d92fcce793d3bcf721c4383edae0a7eeac1f824d4  Thirteen/Contraction/Partition.lean
+5e5aacf1f61be0025cd6f9a37548f239c41f510b38b1fba99061a401ddbb125b  Thirteen/Contraction/Products.lean
+cbf95207b917e90e2899e4959e50ded380bf28d001e5a5a13a82756386d9f9a5  Thirteen/Contraction/Recovery.lean
+40cdb84a187e594a48d9991bc296eeb35df776f7aad77174061a1351ae03a40b  Thirteen/Contraction/Schedule.lean
+885c23cba4fa2f9026574b4f3f10e1d6b724bb8928fcbb40ae1de7c872cf5632  Thirteen/Contraction/Scheme.lean
+e36aedeef83bd00c87d2b2342aa5f80cb3446d10eabaf6b467c81f32f6a34a8b  Thirteen/Contraction/Selection.lean
+87486e03998d0e769e2b5004caf845fa960e5c83c9046199b35800daeeb58ca0  Thirteen/Cross/Bivariate.lean
+00e88cb8c8c6808f4b8bcfb8187c9e22aff7bc10d87ad318c360aad3254e85f9  Thirteen/Cross/Color.lean
+ed22420dfbfaffb5236404e6039b63c3fefbf6da3b0def2f9728b6518755be80  Thirteen/Cross/Generating.lean
+d8c61e0444f70c077b345ec04e4ac1d792a1c7cfb80bcc15076155df7face206  Thirteen/Cross/Jets.lean
+ec4e2a7e729d8a351678ea8508a8bbcd182bcbe4229425199e08d06b57d75bcb  Thirteen/Cross/Kernel.lean
+db4177de08435290a48a8566249fec3895a204ae66658c621d4e61d0604a4b13  Thirteen/Cross/Main.lean
+e7d3d94c4facf43bb444399151a716e30e1fbbddf0a2efb38c2e09170543946a  Thirteen/Cross/Pair.lean
+9b4f49202244c15d0a7c8afcfcfeb54a191a729f906fe9f03f38952ef012fff1  Thirteen/Cross/Ports.lean
+85a3c63c0685fbb5f124f04af47cf79dcafb325f71a1817504606afbe9c4ed09  Thirteen/Cross/Size.lean
+c6b2cfa5df249bfdd54034ef8269b7de4a7b0a1b6d41b143f4d4cfd0482c2d31  Thirteen/Cross/Type.lean
+344e7a9ca2f523f7c4a778397554c233fede02eb6ab672a88b0d63962653b7e9  Thirteen/Cross/Values.lean
+b696e816e7f23072bd2d34bd78306368e120d0e4e73cb4c3556a550dfd4798ec  Thirteen/Estimate.lean
+fb9554385415510d0f97b84cc02fb01c8b20994bcc673166a3aaed393d2e2215  Thirteen/Factory/Assemble.lean
+40fb40ca4084ff66f58b96869fb39e2430f6f216ea9d40058c972c0175a557c8  Thirteen/Factory/Background.lean
+72395729f26de582c3b5aa34ba547efd63916b7699c66aaf5f83f74c918fecc8  Thirteen/Factory/Board.lean
+c8b034a91602d0737bf9b861d7a122d5bf9217c531a295c098a1aa6b95323b51  Thirteen/Factory/Core.lean
+1307f9ca2face4ff5bc13d74b17632f116db9943b832509ed67d6de4b5160076  Thirteen/Factory/Degrees.lean
+86ffdf7aa5b468f91644c0265c2fc71f3cfc10248b654117c9fee38e349706e9  Thirteen/Factory/Flow.lean
+3010e3a858bfb399b6b3e3b97f451ab0bd0690cfea8a126849c4ee43069e6398  Thirteen/Factory/Grid.lean
+dfcf9a8d25836a31c669d0bc7c4a3bcabf19ac9ac7f38a5d865f72575c2b1557  Thirteen/Factory/Local.lean
+d06a6008f63fb1d0adfafff736998bf8a9cdabcfe1aa7b6153cf9fac11ee2f11  Thirteen/Factory/Main.lean
+efca010bcb177092d8b1a37569fbc932ddf7e577633bd59d1945701272637b1c  Thirteen/Factory/Shape.lean
+f5ca8347e13e409759bd585138432c924cf6e3e844afb3d657df693f8c170165  Thirteen/Factory/Shrink.lean
+4ddcb46b49987ef0ea8ad12e3257d42e39eb38569e1a178a8e793a70f5db2b6a  Thirteen/Factory/Tail.lean
+51b073792cff78917d3af8011a1d69e782c11a8bc6e9e657d30c7063d953ab3b  Thirteen/Factory/Tilt.lean
+17a8881af1aa98f2f0a23d2b28dfcff9758ca631efaa69f4286923e70f9d498b  Thirteen/Factory/Transfer.lean
+dc51031c78b23c1897e1e4b60f8b9779c51c5ca9acd6af52993dee54d23fe689  Thirteen/Factory/Walk.lean
+fd41250d8ee53d67283f475f20c652d8a4241ab2c4c7b60f39b7220a5f3a2973  Thirteen/Forcing.lean
+5f90e5ac91017cf524a2b0e51c05ca1cd476311abcfd2096f6437f681f4d92c3  Thirteen/Gaussian/Contract.lean
+340cedb82b190833ccc9b7fe0229952da57ce8c7078071d0f5fe1098b94736c1  Thirteen/Gaussian/Digits.lean
+08532e2196835e556d4563562b1648e0bfccbc9644b0004879525449008006c3  Thirteen/Gaussian/Identity.lean
+7a5e95767333a2b217d737bfc2528cdea061ff6da6d7a98fa797c674ba432946  Thirteen/Gaussian/Integer.lean
+0810ccafdf3cc51188f47aa85874d9a0541c31f8604cd328cb7d9207c2b7651e  Thirteen/Gaussian/Main.lean
+bea887d45cf907640050b6ff3373d03c61aa3e4495fcbe3b2d269bfea4ad63ac  Thirteen/Gaussian/Network.lean
+b19f1a319e0cf741c790d09e4e4bc039ad1fca300b8957141aa5910036a11f6c  Thirteen/Gaussian/Product.lean
+52db9879633d410aa1a26ca2dd834ddf60f9705985d808bad67e7970f1eda22f  Thirteen/Gaussian/Project.lean
+72279d3e65bcacfcb52db691ee5b5ed8bef246465a0225ee02c187336e91da86  Thirteen/Gaussian/Separate.lean
+88260aeb79209155ae398098807627a7946b1b900089e37a1c7ae705b5126253  Thirteen/Gaussian/Signs.lean
+7ef0e5c02c224a2d6f5953e082bb5ae79d361c4b8476d8ec569f48967e66ede4  Thirteen/Gaussian/Statement.lean
+ad4d14180ff048503de2e029122d421eff69c6bbe3c1aa050d04dfe138f2d19a  Thirteen/Graph/Bits.lean
+56eec473f095ac4f0af89e11465237b755ab5313538e60e6f94bbf80634fc770  Thirteen/Graph/Convolution.lean
+65d7f97cf157d503ff12a313c85a96f3d5afe57164d6f429501f4296a7a991e7  Thirteen/Graph/Digits.lean
+4b19096e81645dd0446488b8a12098f87c0963cbf9d69cc1fb1647e96f769f2a  Thirteen/Graph/Fermat.lean
+fb44590e0e9b36bdf48ac9a59895e2f9155a2461c3094d1bb2c5e057aecd85bc  Thirteen/Graph/Fourier.lean
+78c3531ff15ccbd385a6b946b78c03e44648423b0df665d670c8a170b93b8dfd  Thirteen/Graph/Gaussian.lean
+5e057160dbe59c0d9878694b5a8a0aebda156cec33b7d579a7212ea3dab25c76  Thirteen/Graph/Main.lean
+6dc435c50be699a0cc734217c4bdc97936d3a01ff41228706859d9a4e7dfa7bd  Thirteen/Graph/Network.lean
+71ceae44817a3460f833bce23c8e68a5cb6e28ea81b78b80cbeae88a51e7cbf1  Thirteen/Growth.lean
+fb50a418eefdc5eda04fae2582373326a4064796801d714d261e41f891f8252b  Thirteen/Integral/Cubic.lean
+32b7ef81ce3f011da1a3cdb68a8e063c5736dfdfe78c143ffeaef1a88412f69a  Thirteen/Integral/Denominators.lean
+a409819f21632e26a20947286496b4cf0589646895709a19ebc07795c2739b54  Thirteen/Integral/Dilation.lean
+77eaef6cae0dc8fdbe0cb6338ecac754de96ee8b840fb38eff7ae8f42ca86236  Thirteen/Integral/Main.lean
+ab086e0e9c04a4a2067b983989d92c618ba5de4be06d74af167ccdee8f5f38a4  Thirteen/Integral/Round.lean
+67f3357914f539bb9e95bcf1bc8d750175afc4ab5a091242215ca08a6dac7fa7  Thirteen/Integral/Statement.lean
+b42316796c7578f035281389e9134c33b1eaf4da6849aa9551dd58acff700b5b  Thirteen/Integral/Words.lean
+4c0d6390451d76c63674a43abc58fdf70e1f547a8394adf2b297bed5a000ca79  Thirteen/Lie/Contact.lean
+8524125747ffd0af00fdfac44a897e3439c4cc947abf5bf43746da3ef002fc8d  Thirteen/Lie/Equation.lean
+7a3042dac259c4f6e63561f0e036a1ebe4ae599445d0c7ff408985f580f0b544  Thirteen/Lie/Germs.lean
+85e8c17777364673a3570caab123213ca2ac58fa9579db189a17f4bad68d0f8e  Thirteen/Lie/Integral.lean
+78ddc5ef7237b3bcd774757ffa26cffca8a2c38e13aebc27cee6a00327713f02  Thirteen/Lie/Lift.lean
+b6a8a00a100f0ae9c69f356afd349f1762e000134140321d6e6929851c5e0b60  Thirteen/Lie/Main.lean
+47199fb3197f5dbcfa1833856df6a45cb2bd685ff37e2238c239ee2fe2a75854  Thirteen/Lie/Profiles.lean
+f615be99c23e1f2398b03d953fe464d5699ab605b069223597b831b3feb905a4  Thirteen/Lie/Realization.lean
+f2a0b9b0f02a20c375fe0b5e7ce06947c8ee62b2ba9905fa138478eb6477cc13  Thirteen/Lie/Run.lean
+fbe6b56832b31328629e1f311dc0f9f0fabe31c8b57b9a9478fbd9610b45bd7e  Thirteen/Lie/Samples.lean
+7807648b1b999e34388bc10f398ce71ea9a0a47fd4634e8c47bd1cc2f6cd431d  Thirteen/Nest/Dilation.lean
+352c376478e6309f289cbfdb65d291c82cf6214af2aa2e4a693bc3dc5c25c9af  Thirteen/Nest/Drift.lean
+f27c34ef2f88d1e4ee66ab5ae5249bc36cd5f7ebe5c03825a5ff91dfe38e89dc  Thirteen/Nest/Hyperbolic.lean
+a59e4d5406a7294074a38168d7a28d4bdd9f50806aeb0a5d222fda9bfd70ea87  Thirteen/Nest/Nearby.lean
+db0cb42c875fbfc1eba1ebb498ab6391af9c1c21ca9d84910a5651d38496f3af  Thirteen/Nest/Nested.lean
+f5bb952e2c4b4ad2ad9fa1395948a7c763f5d3f69a01bc2722fea1c06eca7a5b  Thirteen/Nest/Perturb.lean
+16e31184f6fcb2082d3a0bf3d8cbaada3a6b54fc6a4073b0ce1b2063c269714f  Thirteen/Nest/Raise.lean
+b321ba2b65616c335674feccd5bb2fa87296b01a5d49ca77ca688749aa57df43  Thirteen/Nest/Rational.lean
+2342fc28ac5db6c580bb597c6b3555ef76acf408c0496d1fe4a85ac267d9ab27  Thirteen/Nest/RationalStatement.lean
+d489c8b57cb3cbf10e27bb84f308cb95a7deff2790ca10677901572481a7e2ea  Thirteen/Nest/Representation.lean
+d1f601b65c1b842f5b229e5576f100b920aab196e26294d3b21c3986c00be27c  Thirteen/Nest/Signals.lean
+6bfa799beccf88edab1bfbad14a2ca9f66e4b1d41aa9872b81ccdd82eab37736  Thirteen/Nest/Slopes.lean
+99b9ac10a8f302cc41f060d753f867e2c8990f37d72f58a8d545a673a7273462  Thirteen/Nest/Statement.lean
+b1a2081bd12946d957f5a8594e2f207db6a0a529a44acda5348acb55df2764c7  Thirteen/Nest/Strip.lean
+d9dbe968c7c52d1d61dedefdc677f6bc97f470942b9b19615993b6a4cd435b8a  Thirteen/Nest/Tilts.lean
+342bf85f2c2e4852bd1b8f47ce401bcacc8bee5a0975449c4da0c1842789a7c5  Thirteen/Nest/Upgrade.lean
+a5f3d871f5449ccbb0c394b1f1b2365e0975b918f14dd433a42acf3d7e506dd4  Thirteen/OneEven/Acts.lean
+9fef267fb1f0203a5931dedae129759adb69e6621137c4b243f4a2144b645900  Thirteen/OneEven/Bell.lean
+086a5a97c0f440f505375015cde6a5d0f2c85dbae9d4d0724cd8a5ba5139c1ca  Thirteen/OneEven/Blend.lean
+2e4284291da14e36ea4d17ebb38c59422011b5c894c99bce2c4c4979e7bad90a  Thirteen/OneEven/Board.lean
+b4438054ca1a93582ff121a69628a8e96d4f0b31a80737515e88a0f0ce7b2012  Thirteen/OneEven/Bound.lean
+2455b02243da54261f7ec46b02ad1054abd59c552b9e8ef944e0613b3a76dcde  Thirteen/OneEven/Coordinate.lean
+82bb140402b8928d0064ea0ee7656da9bb8c9f881c89d49368abd9d970a30fa8  Thirteen/OneEven/Core.lean
+5aec0ff27dd5808428d4518bc7b118c9f5cc6b55dfb3db1d7d8e5b4107397e08  Thirteen/OneEven/Cost.lean
+840811d3b3d300149c7d6386ca3208aa14d6e8d8d771405b68222cd087d59556  Thirteen/OneEven/Crest.lean
+427f133153a5d923e1781a03b6ee3090152ca75a3a664daac985a0d8fe5d0e27  Thirteen/OneEven/Degree.lean
+200400a700174365c6396a42437367fe1b0b4ff9b0c40380319d3b8102bb04cd  Thirteen/OneEven/Dip.lean
+19a86ca2d42d9781eeca6ceda43e68c1ab5a2d69748f866a3280afc311eb64e6  Thirteen/OneEven/Frame.lean
+f0fa6d92e64c42ce711fc8bc2a8bed13a369c73d323330bdade490ad594d6b50  Thirteen/OneEven/Integer.lean
+30ba3703912e5d049b0fb82a1478cebb076e0554c99279b348316f5d84ba3242  Thirteen/OneEven/IntegerStatement.lean
+f24356fe682036ac7a25e5525a458eefb1aaa5a7be80f591ac743dd884cc3818  Thirteen/OneEven/Knot.lean
+6313ebd3e3fc5ac3acf1c9f0ebc789b3594aa33cdffa3c2901a9dfefb2dfccfa  Thirteen/OneEven/LowerRep.lean
+0b2e45cdf8299beb4120d8560211bcceb34fad66122f45dc92cc0652bb762693  Thirteen/OneEven/Main.lean
+1571944650e709743fbb56dfba9df5375c35d0df4b79758a3a174fce8e961d92  Thirteen/OneEven/Narrow.lean
+137f62c197de4b54e69a8d697329a0e447c1c0353e8c3f47098bb49a3b5ddb6b  Thirteen/OneEven/Opposite.lean
+0418143f1441f8c47c91ca4c1990b539ee1afaeb645fa2f39dc1b77cfa074dfe  Thirteen/OneEven/Panel.lean
+4c5589302d1ee242a20b4356788e816f30d46a902abc4d242e160300014a6be3  Thirteen/OneEven/Plate.lean
+6b31dfb5f8be810873ae2411e418b729a19cce7a2b4b7b482883412bd1fd9e11  Thirteen/OneEven/Rational.lean
+ff9b7f8fc78f6dc013143f26f8a000fc712bb5126461eb403f2df17d662d93c0  Thirteen/OneEven/Recenter.lean
+a646d782a35637bd69d1a66417e810f5464c90dd54fcc45777c410b2db0b53a4  Thirteen/OneEven/Reflect.lean
+d2a761ccbd80b8b0c292aa861def45711817a5dbe6a1c08aa2bbec6ff33a11c7  Thirteen/OneEven/Rep.lean
+2c8631dcf7dde3cc23c4826cef41fc13bcc8bc2bdb7d8daed230d6cc11b01427  Thirteen/OneEven/Shield.lean
+9148eca8fb077889b3eb114eed96bf9102ae37ae8e85e4b4b8185bcddde7d4ef  Thirteen/OneEven/Slot.lean
+ac45a020f0be950242896076e8749b6a55e2b984fa9d3bb080e34db32aae2712  Thirteen/OneEven/Small.lean
+e30829652979019488b0d20063df7e88e58df1a1094b8497e07c5b12b4729e0c  Thirteen/OneEven/Statement.lean
+450a320e3238b5b49c8891a4808c6b678a621c3109f92587c94563e0cdc4e68a  Thirteen/OneEven/Tail.lean
+67ae661e417191e981c8d0a1cdb04a2e24e909f834bc4a4686974ea0410534f9  Thirteen/OneEven/Texture.lean
+2fa2796b789fdf1fa0616dbbc90956f356c3ed40ec00c88365740334dde98989  Thirteen/OneEven/UpperRep.lean
+9513a8f84348eb344433ca206ec9a64d36c3d759ab0ca07726d3d32228cfa0bd  Thirteen/Plane/Count.lean
+4aa2b66ddc3305c5adc08f309773a218866ce2d3b1e6eed3f7ab9f8ae3dd65ed  Thirteen/Plane/Exact.lean
+ad714ff233efb3dd9ffc67f69ac2624a428839a1319cf35ef26e508321d2778f  Thirteen/Plane/Growth.lean
+434abd6e55a128ad0e63060567e9fa805d4e06729a17d4a5d4767ec8e0002fc5  Thirteen/Plane/Lift.lean
+fc12fa3bc56db0dd7d2d68bbc3c6ec03308ffa5cfe593760b0038660920ef63d  Thirteen/Plane/Main.lean
+0144878cfd14cebf5b64110241e5adda3f10d6e876efef4ae942525800cc420d  Thirteen/Plane/Padding.lean
+8f4a3e5714bf73bb5cdfa55867d22defc6bd1d06da1fa993effe20d97b2a5792  Thirteen/Plane/Polynomials.lean
+4db00d6eceb59457309b90dccc13e3dc5b267063060e092f5b9401dc04424009  Thirteen/Plane/Result.lean
+5ebf16a155596622ebdf7c1fe44b3453bf7a9b9e4b924ba453ec824d734233d0  Thirteen/Plane/Returns.lean
+fd22d8fe090543ce567bc057c0780a8a5da57740b0b40d7a1263244687738203  Thirteen/Plane/Scales.lean
+19e19b280241785e6ba2ffed058b09d4d87dc33bea79109931029cdfc46a14ca  Thirteen/Pulse/Barrier.lean
+26027f1c1b6c1c5f0e63339bc9f85dd12c6b42ba0fc4511fba924980a6c8b210  Thirteen/Pulse/Deviation.lean
+14a2611f8893b3d424a0ae2f77aab6a043bb951e0651b5a7f817cf3e2772e9b6  Thirteen/Pulse/Global.lean
+25e0a9b6ef070bf04e00e2a822b0a2a188c488430da78f4d6e82dee4c138b9d6  Thirteen/Pulse/Kernel.lean
+bce5132319202dbea0482787a56ccb5e3b5ad01c2989080197ba975909d6a7a3  Thirteen/Pulse/Main.lean
+6402055da5bcf5a96a9ebefce727587aaa6e9c2f8ad66ebe534d007e5c2c3c0f  Thirteen/Pulse/Schedule.lean
+b0a7a7a306edc6d8f055b95476e4a7944107e7097e7082b992664638cfb83aa0  Thirteen/Pulse/Slot.lean
+d7635fb533918f88f5d8b0853be7f02388d117a49435ce947a49c43f75e7f8eb  Thirteen/Pulse/Speed.lean
+317a50fc695806f9de7d57b1987c4e5200b9350412943d6853cadf96ca0ce75f  Thirteen/Questions.lean
+cb0c6e4523d0d899fb5e3479f05f11b03388ee1f24408d8880301944e6a4bd87  Thirteen/Recurse/Budget.lean
+f166a5a4fc4a0ed95da9a60a8c2bb349add5fef735290637f659e0bf0073d379  Thirteen/Recurse/Data.lean
+5f19ff7cd29f1fd5141ae5439d4827060f770bf3ff51daa38bc79718ee3557b9  Thirteen/Recurse/Divide.lean
+9d9d4db6d0502700e7e912dff98bdf32b3db38876b610fc6c2c7abb666cc5f4f  Thirteen/Recurse/Iterate.lean
+c42e455932c2c06060e23a2119911f23a37a581b0a7e17c808a6084b9c6df268  Thirteen/Recurse/Joint.lean
+8c64ef1f7f1a41304c6b702217c41ae395ffeaa13cc2add95f3eb884e8e4553c  Thirteen/Recurse/Layer.lean
+bf53a5444fcd3b6f9e0a56ee66604325cae7ff355b2cf501890dd876d2100423  Thirteen/Recurse/Locality.lean
+5c8751cddb3a096ef479f31060d3f026db005f764b26affb642206bf9c1b0029  Thirteen/Recurse/Main.lean
+bace5b0b6a2f58099eaa84e178f4828deccd8ffa85d6e295461e60c35f0c6f8d  Thirteen/Recurse/Parameters.lean
+679f99e77a37a24256aefa1840b46139e94b96cf676d5f4e646b7f1b1dbd183f  Thirteen/Recurse/Products.lean
+b85120e3affafe1e938168eeb3df41ff2296ca141f667f197416a32d88f8cd73  Thirteen/Recurse/Size.lean
+c7655c9770ba1ecdccc48dd8a9ac34512e6123347af24546c7a8916998467578  Thirteen/Recurse/Tables.lean
+ea75b4dae21fcd87face79f9b7c55993e242615b1d4ae8c74ba6cf3a0879c4a5  Thirteen/Recurse/Volume.lean
+9bf30e64e203ac8ed218a4929b52cd30d4673c3a154f572bf5f0050216a42018  Thirteen/Robust/Comparison.lean
+852988fa1e29ca551f0cb28e2b4cc50dd30be62b3753e68229b773729bd62174  Thirteen/Robust/Corridor.lean
+d09513f3c804ebb24118f40c223d9efcf5488168515a260d0970b3e8ca383612  Thirteen/Robust/Cycles.lean
+128cf4fccd595fe04bd040af26c613a91c810602998a892a7d07c1067b8f536e  Thirteen/Robust/Field.lean
+a62bcfe088d5c25c6644db67e5a6a0911188a7baddfb63077d009cd41c6efb36  Thirteen/Robust/Hit.lean
+ccda09b7c1020b459f34136e9a4ccb3ef7b85f4f0d09fdd31cff33f9d12f2e3f  Thirteen/Robust/Main.lean
+707e95618a02bb3ba19a9b80d6270b55c2389a26a0f3a82949d3bf2bc1e5da1a  Thirteen/Robust/Polar.lean
+77a61ad80a99e442dd18a642f67efdfb9f5eeedae38479a790adac1088fbee5f  Thirteen/Robust/Sard.lean
+ed2716b497bc17eae0cdb76608c8638f4d64e4f0af1a62f8916c80118d4d72fc  Thirteen/Robust/Section.lean
+54aebbc294ff06a26d8b0453f01bed75cefa19d2d38c00e0f9d71c5864afdeea  Thirteen/Robust/Statement.lean
+2aad3a6f4c74545e05f394a048928bb9fd0761b6deaf32bda6b1cae741b2ce18  Thirteen/Solution.lean
+34bffb7c39afd95b35ad0250d20c1fca0c2814a788192fd776c7fee0ae4d411d  Thirteen/Statement.lean
+cba47343d48f97c156a24597b4bff787c722a0f75ef58453fe77e485cd56b856  Thirteen/Sums/Assembly.lean
+d7202f4d8e84f8838d5f3db92f4a9dc7f12a9fc9ff1140b62b26f73e164707ed  Thirteen/Sums/Bounds.lean
+53fcfaa8dd1d2d303dd5848985fd476f9cd6ad72dc0f58d329a0be4d2ffabdd1  Thirteen/Sums/Built.lean
+2fb7ba587cc6cf312b3fea38b36b7474da4c17ae410075a307fb58bd1e8162c1  Thirteen/Sums/Classical.lean
+3a7f92ad1a6ab78e9bc08e589faf2098405b12b4ef7b8c74402d8f0c1593ceb5  Thirteen/Sums/Digits.lean
+f927fb76b2dcf9a276a8fe3ec17becb24cc2647d6716febefd3880b633e0b4a2  Thirteen/Sums/Large.lean
+eff52b6be878914b15a70d98e59a01440e6c0a667291e6db47dd6453f7c24856  Thirteen/Sums/Mesh.lean
+ee5c9681007311eba65adfde81e98bc946c0da63fe2e9b3b52693ae45f9d2a16  Thirteen/Sums/Modes.lean
+ebea6a2312f069f57256ef367efcba8fd1d67d6c9dca3879229d077eafea251c  Thirteen/Sums/Rate.lean
+417728ca91edc23a823ed4509ae4290126829351d692d9388a40deb33b199578  Thirteen/Sums/Rates.lean
+54dcfa719b3469caa001b456cb8e6c49987d525b068cbbbee5f32aac339dfacb  Thirteen/Sums/Realization.lean
+2de3576a14192b5124502d44591e921257e5edd1e6090cf422e4b9a9914c3ec8  Thirteen/Sums/Size.lean
+4fe8c29b39827a676fde16e82bc92a238453799322d0783a50d3ae5974208543  Thirteen/Sums/Tail.lean
+3461b52448ea712ef685d5f1a98f971d5d13d2647c96e90a0fd09d1071b9813b  Thirteen/Sums/Threshold.lean
+ae54fbc82dcc5efbb3c3385f4b8ed9e78c5f5330a1ddcaaf80731110d60f7b25  Thirteen/Target.lean
+2db85f2bca49482c6f0a8c694e2347320d51c56edacf7b937ff3dffe7ed8d52f  Thirteen/Tau/Bound.lean
+eeeff7ce065d7d395659f8d2ba78b7b497cedb3785e0d131308d7b9ad6bc2934  Thirteen/Tau/Grid.lean
+db7f8661388d674d7db5bfb33ad8dfe1977d93485fde84017fbd2f5366e738aa  Thirteen/Tau/Main.lean
+a99dbafff3b5575afd5af47a6d41d32fb981ec8f06b30f2e897b51b913ced578  Thirteen/Tau/Polynomials.lean
+df2edc7e799c6523eff1a59695ea7f4ef7dfb4b6046e7e185dcfa654e80b9028  Thirteen/Tau/Roots.lean
+b9a0f3b22edee245cc0e2e0621dc7a7b852e553f6a4b0e87c43c15d9715df36e  Thirteen/Tau/Statement.lean
+867b9c897f75d5da1de828131d6682d965bca1bb993f504bdce3ec6a01606f4c  Thirteen/Tree/Budget.lean
+4f957a432e01cedb2047fa1a91b3d11f041ad7977bd2a524ea6703fa87254839  Thirteen/Tree/Gamma.lean
+433a66ee81f0bd2d9c7d969debd908ddcc507be12e3125775e31d60213bdda5c  Thirteen/Tree/Main.lean
+ca14ccc71fd8b60e6842010530620f4fea7247ea3b6be6972604c84027c0d2e3  Thirteen/Tree/Mesh.lean
+568b6558dfcd32ab87f11f8d28c6657ca5072a111dbd6ade815a9a8c3d3ecbe4  Thirteen/Tree/Power.lean
+0f829e9a2ba5926e66e072b4eed842ea1c7fbbf8565ebcbcb2ae84ccbd7d4466  Thirteen/Tree/Restricted.lean
+2679500afec84d4571d138573d2a62d808baa4b4d1cbf6e4c748ba9268642837  Thirteen/Tree/Scale.lean
+b9fc5bec0ce9a564a8712c56d689b481b55882545c03f4d26cb1d161906edefb  Thirteen/Tree/Strong.lean
+ee04dfbce0953820ebdbfa3da83ce9bdb5d0601af5079e34e8d44ec607a14e67  Thirteen/Tree/Use.lean
+39bbe8963563d765855803999f21618744dfc68dde1f4ea8b5352a602eac63ae  Thirteen/Tuning/Action.lean
+143464335cf284d6c5ddd3aecfb3835289bf9d01c935cd14fbca2786b818e8a3  Thirteen/Tuning/Bounds.lean
+b3050ed556ecc951775804e113a6bad8febbb76a8de63d845ce4ab878b212476  Thirteen/Tuning/Calibration.lean
+7c882c2548021c2e7246312c58795b847994fefd44e7c5dd5bdfcedd101466c1  Thirteen/Tuning/Chord.lean
+96b8cd4111c47f8545636bfce3e544d98739779e6fa75ad5db382d4a83034d45  Thirteen/Tuning/Depend.lean
+3fb76815ee10aa33a8e82658b4a7893f3471ec8d27db66eeee0ed232069e2c98  Thirteen/Tuning/Endpoints.lean
+051412b78ce8e89ded4ca7c437dcfb45fcf5b526ce21bff6ba3cab7d059e0ba9  Thirteen/Tuning/Factory.lean
+10a64f212c1d01f4eaed2aa8a8ee729a18f2b0138262073f34ea76aeecd2dfcc  Thirteen/Tuning/Main.lean
+1b7e858c4160377d3289d315f46ecf950b32be0d53ad2deecc4587be5a538da8  Thirteen/Tuning/Mate.lean
+4320893afb8d3aadcc81351cf01d10596d23dce99b648bd713df1820a6592d79  Thirteen/Tuning/Model.lean
+100f68f342dc59cb53ffdbee25ac3fbd7534606a757318912e8b0e51479654f2  Thirteen/Tuning/Order.lean
+ef37bedaa790ba8ebc329713063dd64bb8978b7cf1eea8992d3c80e9856a1963  Thirteen/Tuning/Pairing.lean
+dde48056384e2515e3c7e569931c4111927936179cd11021bb88c01d2bb40e13  Thirteen/Tuning/Paths.lean
+c52065c40ab1dd72890bfeb58707f9b3cb2ea254e5ff649e2177eee21af2917f  Thirteen/Tuning/Precision.lean
+be6dc13a59b8cc63a7bb82de547f628875bc2347fda28ea5d46f6ea716ea645d  Thirteen/Tuning/Ratio.lean
+f81124091cd1d002d825939c39f3d34e80c0d85582b78d4342b0d3cace3dff65  Thirteen/Tuning/Rectangle.lean
+00f4218d58ace46529568a086b12e14fefbbec1bbc8ec3801638740da4a9b7f1  Thirteen/Tuning/Stage.lean
+e5b05568ebcbe4afc4c22bcc38343b8c258bab82a21015477106f22349fe0013  Thirteen/Tuning/Strict.lean
+508632b2aefdda061f3e6bcff191dac77c30e6674bc8162965bc2399d472a473  Thirteen/Tuning/Tracking.lean
+db163cc0429480fbb6b08395579c489671f6b413ff84094df3f9f86c5938dba5  Thirteen/Universal/Isolation.lean
+003436fedcaa94135964ce28fc6a0a627879c578c7b82898ed2648763ebee28e  Thirteen/Universal/Tracking.lean
+bae9f172aaabe4056243b5914535a66f6471ef4f919307d7a14510ba82f5a05a  Thirteen/Variation/Cubic.lean
+4259a82729614e3cbbe8472c3378560f46d1976215e0c00473c3bd25796286ae  Thirteen/Variation/Det.lean
+63d0b13e538ac0c34f18df861b240f82dc75869fd568a2cbc18c0ab0e9edd097  Thirteen/Variation/Direction.lean
+632325aaa96bf84937ac8bb290b9e1438dfdb94b7a06d74b4c909a2da40e4942  Thirteen/Variation/Mixed.lean
+cd8cbe6066acaaed04a59fd6f895874c5bf05962d99710e409d516fad59e4f33  Thirteen/Variation/TiltTrace.lean
+c944b34956b39474b2ea8365ddfaa0fe479776eda023db6d2471385cbbef0660  Thirteen/Variation/Trace.lean
+799b3bf2acca3862e7d37c516c8ad221955ecb84ef42ff319c86bd3eab514910  Thirteen/Word/Algebra.lean
+30d3ebbba7b3cdc99de9e1ad6b45ab09ec76af5d78341f9aba7ec9e182aa3fc5  Thirteen/Word/Approx.lean
+6858cd2fa8b34177061f3357b0afbe3e1dbf2e3f0fd8f44aeba2a60621f8bd91  Thirteen/Word/Compression.lean
+ff254fb1818d17bd3ffd1ec0c924bb73625ec917fcfd0df1e74525a136dce492  Thirteen/Word/Costs.lean
+49c6b31788a490c44926de5c507de8f93b6e72312dae09ec73ac1d04ff0a8824  Thirteen/Word/Curve.lean
+af4b8bf9fbd194f4dff5e21194c386a40eb0b59f7151a212d3348119b5d11b2c  Thirteen/Word/Elementary.lean
+715898e469aeda544766df2080105ab8f1e7b34ae8d287c85f1034ccf1dd7b8a  Thirteen/Word/Main.lean
+1ecbceae06c548fa1bb00455709bd62332efb3d3a235d6543fc1fc7e66613afd  Thirteen/Word/Pair.lean
+3fd6f6670be472d45b2e792568641617613001865cad56dc90d6b789e57cfb52  Thirteen/Word/Symbolic.lean
+cadea9d6a788490ac7f454304388bda6fc6b18ca214460ac4cbbb1ee58a5476b  Audit.lean
+821b5b95b24253383bafb63e022eec5a1b246e50371cb6800519976532b69ddc  Replay.lean
+208a234c173a65a9294afdfcc97ed4e131f205eee95efc895778dc3c963e7409  Imports.lean
+4962756d3b0ea34cee1c63843ca9d64129b984d42de44bbf808c91b8d8b58361  lake-manifest.json
+11fbe7e16b69c9e52540c93d5716fbf9d76f560a9309c61948e99fa141b45a73  lakefile.toml
+ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c  lean-toolchain
+5f569a4279a7396c5be2c48c06c7c4ffc0945cf602a49b4d1682be41dbde072f  recheck.py
+80d6b945b521fdbf43b19de5e85724a12a10f5e0d20183dadc3d70362345d801  vendor.py
+5bc74cbb31600d059b159b93eeac5ebe05c8eee36073c55fb291a825693255df  LICENSE-Sextic
+9e2f2d8eccad19e3185b9adca7a0d24c5398b371878d8253656efa8f4760ce2f  bootstrap.py
+d10f3f06026717399ec216dde594a1164e9f3956ff5033b1f2217a111931f6c9  upstream.py
+741074866bc0622f48ff4dde53df463d23fdd8b647f5138025f55440e9a73a3c  external.py
+60e0d3b96e86e1e650571536426fba9926a95dc16e0971ee2e83b5fffbae4922  compare.py

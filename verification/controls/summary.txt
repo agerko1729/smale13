@@ -1,0 +1,9 @@
+Comparison script SHA-256 60e0d3b96e86e1e650571536426fba9926a95dc16e0971ee2e83b5fffbae4922
+Changed statement prefix and changed theorem type rejected.
+After changing only the proof, the statements still match.
+leanchecker SHA-256 9ef6baeb28d5e28897d5ed6dddd60ff81e511d97374013ece435dff38e9e0137 valid exit 0 invalid exit 1
+lean4lean SHA-256 2463006ea615a6f69c80689142cf7cb0a8724fc7819c57ad2b395e99eb6a9f3c valid exit 0 invalid exit 1
+lean4lean also reported an error when printing the diagnostic.
+leanchecker-paranoid SHA-256 3430a114fcb94d1697555bed88f252a1479d936aff26f36fd2dd1f098144ec9c valid exit 0 invalid exit 1
+con-ron SHA-256 4e351dd1d556da22efb44c17be30e3ff3900780730ce642ee007d1416d332d40 valid exit 0 invalid exit 1
+All four accepted the valid proof and rejected the ill-typed proof.

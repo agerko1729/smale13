@@ -1,0 +1,5 @@
+Lean default kernel rejects the solution: while replaying declaration 'Smale13.outgrows_powers':
+(kernel) declaration type mismatch, 'Smale13.outgrows_powers' has type
+  Prop
+but it is expected to have type
+  Smale13.Result

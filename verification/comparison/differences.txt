@@ -1,0 +1,9 @@
+Row 5828176 name index 300255 a._@.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.3101264017._hygCtx._hyg.155 to a._@.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.3101264017._hygCtx._hyg.157
+Row 5828219 name index 300261 n._@.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.3101264017._hygCtx._hyg.179 to n._@.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.3101264017._hygCtx._hyg.181
+Row 5831273 name index 300275 h._@.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.3101264017._hygCtx._hyg.130 to h._@.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.3101264017._hygCtx._hyg.132
+First export SHA-256 b312f558c5592b281c4d00edbdef67ede27579ca677cda0d29c04e442396f94f
+Second export SHA-256 52d8b74961f4d60c2513fa71f013605df87003d65803805bf069ae85dcf66399
+Rows 8727795 changed name indexes 3
+Affected name indexes, including descendants 3
+Their occurrences, other than in the name table {'forallE': 2, 'lam': 4}
+Only bound variable names differ. Bound variable references use unchanged de Bruijn indexes.

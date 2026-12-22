@@ -1,0 +1,35 @@
+Lean 4.35.0
+Export SHA-256 52d8b74961f4d60c2513fa71f013605df87003d65803805bf069ae85dcf66399
+Expressions 8289856
+Declarations 61302
+Counts {'axiom': 3, 'ctor': 1158, 'def': 11642, 'opaque': 43, 'quot': 4, 'rec': 1048, 'thm': 46358, 'type': 1046}
+Axioms Classical.choice Quot.sound propext
+
+Smale13.outgrows_powers reached 58077 declarations through types, bodies and inductive data.
+Smale13.outgrows_powers -> Thirteen.Classic.integer_negative_answer -> Thirteen.Classic.explicit_bound -> Thirteen.Alphabet.classical_budget
+Smale13.outgrows_powers -> Thirteen.Robust.negative_answer -> Thirteen.Robust.superpolynomial -> Thirteen.SPS_at_scale -> Thirteen.booleanProducts
+Smale13.outgrows_powers -> Thirteen.Classic.integer_negative_answer -> Thirteen.Classic.explicit_bound -> Thirteen.realize_positive
+Smale13.outgrows_powers -> Thirteen.Robust.negative_answer -> Thirteen.Robust.superpolynomial -> Thirteen.Robust.sps_many -> Thirteen.realize_pulses
+Smale13.outgrows_powers -> Thirteen.Classic.integer_negative_answer -> Thirteen.Classic.explicit_bound -> Thirteen.Classic.realize_flat_words -> Thirteen.Classic.Tuning.make_factory
+Smale13.outgrows_powers -> Thirteen.Classic.integer_negative_answer -> Thirteen.Classic.explicit_bound -> Thirteen.Classic.paired_integer
+Smale13.outgrows_powers -> Thirteen.Universal.planar_isolation
+Smale13.outgrows_powers -> Thirteen.Universal.lienard_isolation
+No path to Thirteen.Cross.cross
+No path to Thirteen.Cross.R_orth
+No path to Thirteen.Assign.graph
+
+Smale13.estimates reached 59077 declarations through types, bodies and inductive data.
+Smale13.estimates -> Thirteen.Classic.grid_bound -> Thirteen.Clique.classical_use -> Thirteen.Clique.available -> Thirteen.Cross.cross
+Smale13.estimates -> Thirteen.Classic.grid_bound -> Thirteen.Clique.classical_use -> Thirteen.Clique.available -> Thirteen.Cross.cross -> Thirteen.Cross.piece_col -> Thirteen.Cross.row_rank -> Thirteen.Cross.modes_match -> Thirteen.Cross.R_orth
+Smale13.estimates -> Thirteen.Classic.grid_bound -> Thirteen.Clique.classical_use -> Thirteen.Clique.classical_budget -> Thirteen.Clique.scale_budget -> Thirteen.Clique.mesh -> Thirteen.Clique.network -> Thirteen.Assign.graph
+Smale13.estimates -> Thirteen.Classic.grid_bound -> Thirteen.Clique.classical_use -> Thirteen.realize_positive
+Smale13.estimates -> Thirteen.Robust.grid_bound -> Thirteen.Clique.planar_use -> Thirteen.realize_pulses
+Smale13.estimates -> Thirteen.Classic.grid_bound -> Thirteen.Clique.classical_use -> Thirteen.Classic.realize_flat_words -> Thirteen.Classic.Tuning.make_factory
+Smale13.estimates -> Thirteen.Classic.grid_bound -> Thirteen.Clique.classical_use -> Thirteen.Classic.paired_integer
+Smale13.estimates -> Thirteen.Universal.planar_isolation
+Smale13.estimates -> Thirteen.Universal.lienard_isolation
+No path to Thirteen.Alphabet.classical_budget
+No path to Thirteen.booleanProducts
+
+Neither standalone theorem refers to the other.
+These are paths of explicit references, including types. They do not verify proof validity.

@@ -1,0 +1,23 @@
+Source verification SHA-256 9480a3afa3fea4dd0c6ed540a8ccb61e46d7b164cabea3c949c23674712c0974
+Upstream package binaries from local build directories
+Runner SHA-256 741074866bc0622f48ff4dde53df463d23fdd8b647f5138025f55440e9a73a3c
+Targets Smale13.outgrows_powers Smale13.estimates Thirteen.Gaussian.explicit_gaussian Thirteen.Robust.grid_bound Thirteen.Robust.grid_growth Thirteen.Classic.grid_bound Thirteen.Classic.grid_growth Thirteen.Classic.OneEven.grid_bound Thirteen.Classic.OneEven.grid_growth Thirteen.Classic.OneEven.negative_answer Thirteen.Classic.OneEven.growth_rate Thirteen.Classic.OneEven.rate_explicit Thirteen.Smale.general Thirteen.Smale.lienard Thirteen.negative_answer Thirteen.Tau.integer_counterexamples Thirteen.Tau.real_counterexamples Thirteen.Robust.negative_answer Thirteen.Robust.explicit_bound Thirteen.Classic.negative_answer Thirteen.Classic.explicit_bound Thirteen.Classic.integer_negative_answer Thirteen.Classic.growth_rate Thirteen.Robust.growth_rate Thirteen.Classic.enhanced_explicit_bound Thirteen.Robust.enhanced_explicit_bound Thirteen.Classic.enhanced_growth_rate Thirteen.Robust.enhanced_growth_rate Thirteen.Tau.explicit_bound Thirteen.Tau.growth_rate Thirteen.Universal.planar_isolation Thirteen.Universal.lienard_isolation
+Exporter SHA-256 bda24bb3fafaf299ba472f944942d6293294b76559fafc9f166badd7c0f981b3
+Statement source SHA-256 ae54fbc82dcc5efbb3c3385f4b8ed9e78c5f5330a1ddcaaf80731110d60f7b25
+Comparison script SHA-256 60e0d3b96e86e1e650571536426fba9926a95dc16e0971ee2e83b5fffbae4922
+Export bytes 468652736
+Export SHA-256 b312f558c5592b281c4d00edbdef67ede27579ca677cda0d29c04e442396f94f
+Statement export SHA-256 87c9d1a934aa33ea12e76aabe1ebcb38f850fe1bdcadb03ac0f3b9d40295cb10
+Matched both independent statements and their dependencies byte for byte. 76810678 bytes
+Matching theorem type Smale13.outgrows_powers has type Smale13.Result
+Matching theorem type Smale13.estimates has type Smale13.Quantitative
+Confirmed all named targets as theorems. Axioms Classical.choice Quot.sound propext
+Running leanchecker SHA-256 9ef6baeb28d5e28897d5ed6dddd60ff81e511d97374013ece435dff38e9e0137
+leanchecker exit 0 elapsed seconds 249.2
+Running lean4lean SHA-256 2463006ea615a6f69c80689142cf7cb0a8724fc7819c57ad2b395e99eb6a9f3c
+lean4lean exit 0 elapsed seconds 262.8
+Running leanchecker-paranoid SHA-256 3430a114fcb94d1697555bed88f252a1479d936aff26f36fd2dd1f098144ec9c
+leanchecker-paranoid exit 0 elapsed seconds 227.5
+Running con-ron SHA-256 4e351dd1d556da22efb44c17be30e3ff3900780730ce642ee007d1416d332d40
+con-ron exit 0 elapsed seconds 17.9
+All requested checks passed on the same export.
